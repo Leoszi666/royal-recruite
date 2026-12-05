@@ -20,7 +20,11 @@
     </head>
     <body class="font-sans antialiased">
         <div class="min-h-screen bg-gray-100">
-            @include('layouts.navigation')
+            @if (request()->routeIs('admin.*'))
+                            @include('admin.partials.topnav')
+                        @else
+                            @include('layouts.navigation')
+                        @endif
 
             <!-- Page Heading -->
             @isset($header)
