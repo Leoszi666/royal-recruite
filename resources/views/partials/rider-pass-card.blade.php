@@ -16,11 +16,13 @@
     $hasUser = auth()->check();
     $hasMember = (bool) $member;
     $hasCard = (bool) $card;
-    $isExpired = $hasCard && $card->isExpired();
     $chapterLabel = 'Royal Recruite Nusantara'.($hasMember ? ' — Chapter '.$member->chapter->name : '').' · Indonesia';
 @endphp
 
-<div x-data="{ manageOpen: false, panel: null }" class="w-full">
+<div x-data="{ manageOpen: false, panel: null }"
+     @if ($errors->has('photo') || $errors->has('signature')) x-init="panel = 'kartu'"
+     @elseif($errors->has('name') || $errors->has('email') || $errors->has('phone') || $errors->updatePassword->has('current_password') || $errors->updatePassword->has('password')) x-init="panel = 'profil'"
+     @endif class="w-full">
     <div class="relative">
         <div class="rp-flip-stage w-full">
             <div id="rp-flip-inner" class="rp-flip-inner">
@@ -208,10 +210,6 @@
                             <span class="form-head-tag">Rider Pass</span>
                         </div>
                         <div class="form-body">
-                            <p class="form-note" style="margin-top: 0;">
-                                Rider Pass hanya dapat diaktifkan setelah pengajuan keanggotaan disetujui
-                                dan profil rider diterbitkan oleh pengurus.
-                            </p>
                             <div class="renew-rows" style="margin-top: 14px;">
                                 <div class="renew-row"><span>Status</span><b>Menunggu Admin</b></div>
                                 <div class="renew-row"><span>Akun</span><b>{{ auth()->user()->email }}</b></div>
@@ -257,7 +255,6 @@
                                     </select>
                                 </div>
                             </div>
-                            <p class="form-note">Data digunakan untuk penerbitan nomor member dan konfirmasi via WhatsApp. Membership berlaku 1 tahun sejak kartu diterbitkan.</p>
                             <button type="submit" class="form-submit">Aktifkan Rider Pass</button>
                         </div>
                     </form>
@@ -292,11 +289,6 @@
         <button type="button" @click="manageOpen = !manageOpen; document.getElementById('rp-flip-inner').classList.remove('show-back')" class="w-full px-6 py-3 bg-[#161616] text-white font-bold uppercase tracking-widest hover:bg-[#F96400] transition-colors">
             Kelola Membership
         </button>
-        <div class="text-sm font-semibold {{ $isExpired ? 'text-[#c93318]' : 'text-gray-500' }}">
-            {{ $isExpired
-                ? 'Membership kedaluwarsa sejak '.$cardDate($card->expired_at)
-                : 'Membership aktif · berlaku hingga '.$cardDate($card->expired_at) }}
-        </div>
     @else
         <button id="rp-action-btn" type="button" onclick="toggleRiderPass()" class="w-full px-6 py-3 bg-[#161616] text-white font-bold uppercase tracking-widest hover:bg-[#F96400] transition-colors">
             Dapatkan Membership
@@ -326,7 +318,6 @@
                             <div class="flex items-center justify-between px-4 py-2.5"><span class="text-gray-500">Nomor Member</span><b class="text-gray-900">{{ $member->member_code }}</b></div>
                             <div class="flex items-center justify-between px-4 py-2.5"><span class="text-gray-500">Berlaku Hingga</span><b class="text-gray-900">{{ $cardDate($card->expired_at) }}</b></div>
                         </div>
-                        <p class="mt-3 text-xs text-gray-500">Perpanjangan menambah 1 tahun dari masa berlaku aktif dan sudah termasuk patch tahunan.</p>
                         <form method="POST" action="{{ route('membership.renew') }}" class="mt-3">
                             @csrf
                             <button type="submit" class="w-full px-5 py-2.5 bg-[#0d0e10] text-white text-xs font-extrabold uppercase tracking-widest hover:bg-[#F96400] transition-colors">
@@ -337,7 +328,6 @@
 
                     <section class="pt-5 border-t border-gray-200">
                         <h5 class="text-xs font-extrabold uppercase tracking-widest text-gray-900">Foto Kartu Member</h5>
-                        <p class="mt-1 text-xs text-gray-500">Rasio potret 176×196. JPG/PNG/WEBP maksimal 2 MB.</p>
                         @if ($member->photo_path)
                             <img src="{{ asset('storage/'.$member->photo_path) }}" alt="Foto saat ini" class="mt-3 h-40 w-36 object-cover border border-gray-200">
                         @endif
@@ -354,7 +344,6 @@
 
                     <section class="pt-5 border-t border-gray-200">
                         <h5 class="text-xs font-extrabold uppercase tracking-widest text-gray-900">Tanda Tangan</h5>
-                        <p class="mt-1 text-xs text-gray-500">Tampil di kanan bawah kartu. JPG/PNG/WEBP maksimal 2 MB.</p>
                         @if ($member->signature_path)
                             <img src="{{ asset('storage/'.$member->signature_path) }}" alt="Tanda tangan saat ini" class="mt-3 h-12 object-contain border border-gray-200 px-3 py-1">
                         @endif
@@ -467,4 +456,15 @@
 
     window.addEventListener('resize', scaleRiderPassStage);
     window.addEventListener('DOMContentLoaded', scaleRiderPassStage);
+
+    @if (session('card-updated'))
+    window.addEventListener('DOMContentLoaded', function () {
+        var inner = document.getElementById('rp-flip-inner');
+        if (!inner) return;
+        inner.classList.add('rp-refreshing');
+        inner.addEventListener('animationend', function () {
+            inner.classList.remove('rp-refreshing');
+        }, { once: true });
+    });
+    @endif
 </script>

@@ -78,8 +78,19 @@
 
 .rp-flip-inner:not(.show-back) .rp-flip-face-back { pointer-events: none; }
 
+/* Animasi refresh: kartu berputar penuh sekali setelah kelola kartu berhasil. */
+@keyframes rpFlipRefresh {
+    from { transform: rotateY(0deg); }
+    to { transform: rotateY(360deg); }
+}
+
+.rp-flip-inner.rp-refreshing {
+    animation: rpFlipRefresh 0.9s ease-in-out;
+}
+
 @media (prefers-reduced-motion: reduce) {
     .rp-flip-inner { transition: none; }
+    .rp-flip-inner.rp-refreshing { animation: none; }
 }
 
 .rp-card-stage {

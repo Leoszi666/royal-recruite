@@ -74,7 +74,8 @@ class MembershipController extends Controller
 
         return redirect()
             ->to(route('home').'#iuran')
-            ->with('status', 'Membership diperpanjang hingga '.$card->expired_at->translatedFormat('d F Y').'.');
+            ->with('status', 'Membership diperpanjang hingga '.$card->expired_at->translatedFormat('d F Y').'.')
+            ->with('card-updated', true);
     }
 
     public function updatePhoto(Request $request)
@@ -97,7 +98,10 @@ class MembershipController extends Controller
         $member->photo_path = $this->storeReplacement($request, 'photo', $member->photo_path, 'members/photos');
         $member->save();
 
-        return back()->with('status', 'Foto kartu member diperbarui.');
+        return redirect()
+            ->to(route('home').'#iuran')
+            ->with('status', 'Foto kartu member diperbarui.')
+            ->with('card-updated', true);
     }
 
     public function updateSignature(Request $request)
@@ -120,7 +124,10 @@ class MembershipController extends Controller
         $member->signature_path = $this->storeReplacement($request, 'signature', $member->signature_path, 'members/signatures');
         $member->save();
 
-        return back()->with('status', 'Tanda tangan kartu member diperbarui.');
+        return redirect()
+            ->to(route('home').'#iuran')
+            ->with('status', 'Tanda tangan kartu member diperbarui.')
+            ->with('card-updated', true);
     }
 
     private function storeReplacement(Request $request, string $key, ?string $currentPath, string $directory): string
