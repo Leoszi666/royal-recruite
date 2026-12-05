@@ -148,7 +148,7 @@
                             <span class="form-head-tag">Rider Pass</span>
                         </div>
                         <div class="form-body">
-                            <div class="form-grid">
+                            <div class="form-grid" style="grid-template-columns: 1fr 1fr 1fr;">
                                 <div class="field">
                                     <label for="join-name">Nama Lengkap</label>
                                     <input id="join-name" name="name" type="text" value="{{ old('name') }}" required autocomplete="name" placeholder="Nama sesuai KTP">
@@ -156,6 +156,10 @@
                                 <div class="field">
                                     <label for="join-phone">Nomor WhatsApp</label>
                                     <input id="join-phone" name="phone" type="text" value="{{ old('phone') }}" required placeholder="08xx xxxx xxxx">
+                                </div>
+                                <div class="field">
+                                    <label for="join-email">Email</label>
+                                    <input id="join-email" name="email" type="email" value="{{ old('email') }}" required autocomplete="email" placeholder="email@anda.com">
                                 </div>
                                 <div class="field">
                                     <label for="join-bike">Model Royal Enfield</label>
@@ -173,10 +177,18 @@
                                         @endforeach
                                     </select>
                                 </div>
-                            </div>
-                            <div class="field" style="margin-top: 14px;">
-                                <label for="join-stnk">Unggah STNK (opsional, maks 4 MB — JPG/PNG/WEBP/PDF)</label>
-                                <input id="join-stnk" name="stnk" type="file">
+                                <div class="field">
+                                    <label for="join-password">Password</label>
+                                    <input id="join-password" name="password" type="password" required autocomplete="new-password" placeholder="Minimal 8 karakter">
+                                </div>
+                                <div class="field">
+                                    <label for="join-password-confirmation">Konfirmasi Password</label>
+                                    <input id="join-password-confirmation" name="password_confirmation" type="password" required autocomplete="new-password" placeholder="Ulangi password">
+                                </div>
+                                <div class="field" style="grid-column: span 2;">
+                                    <label for="join-stnk">Unggah STNK (opsional, maks 4 MB — JPG/PNG/WEBP/PDF)</label>
+                                    <input id="join-stnk" name="stnk" type="file">
+                                </div>
                             </div>
                             <button type="submit" class="form-submit">Kirim Pengajuan</button>
                         </div>

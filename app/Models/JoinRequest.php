@@ -15,6 +15,7 @@ class JoinRequest extends Model
 
     protected $fillable = [
         'request_code',
+        'user_id',
         'name',
         'phone',
         'bike',
@@ -34,5 +35,10 @@ class JoinRequest extends Model
     public function chapter(): BelongsTo
     {
         return $this->belongsTo(Chapter::class);
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
     }
 }

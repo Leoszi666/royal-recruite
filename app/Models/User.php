@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'password', 'phone', 'role', 'avatar_path', 'signature_path'])]
+#[Fillable(['name', 'email', 'password', 'phone', 'role', 'avatar_path', 'signature_path', 'approved_at'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -33,8 +33,17 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
+            'approved_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    /**
+     * Akun aktif hanya setelah pengajuan keanggotaan disetujui pengurus.
+     */
+    public function isApproved(): bool
+    {
+        return $this->approved_at !== null;
     }
 
     public function member(): HasOne

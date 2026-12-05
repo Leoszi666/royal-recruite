@@ -50,6 +50,16 @@ class LoginRequest extends FormRequest
             ]);
         }
 
+        if (! Auth::user()->isApproved()) {
+            Auth::guard('web')->logout();
+            $this->session()->invalidate();
+            $this->session()->regenerateToken();
+
+            throw ValidationException::withMessages([
+                'email' => 'Akun Anda belum diaktifkan — menunggu persetujuan pengurus.',
+            ]);
+        }
+
         RateLimiter::clear($this->throttleKey());
     }
 

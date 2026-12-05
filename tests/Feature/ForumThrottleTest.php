@@ -70,18 +70,26 @@ class ForumThrottleTest extends TestCase
         $chapter = Chapter::query()->where('code', 'BDG')->firstOrFail();
 
         $payload = [
-            'name' => 'Rider Uji Throttle',
             'phone' => '081234567890',
             'bike' => 'Classic 350',
             'chapter_id' => $chapter->id,
+            'password' => 'password-rahasia',
+            'password_confirmation' => 'password-rahasia',
         ];
 
-        foreach (['Satu', 'Dua'] as $suffix) {
-            $this->post('/join-request', [...$payload, 'name' => 'Rider Uji Throttle '.$suffix])
+        foreach (['satu', 'dua'] as $suffix) {
+            $this->post('/join-request', [
+                ...$payload,
+                'name' => 'Rider Uji Throttle '.$suffix,
+                'email' => 'throttle-'.$suffix.'@contoh.id',
+            ])
                 ->assertRedirect(route('home').'#iuran');
         }
 
-        $this->post('/join-request', $payload)
-            ->assertStatus(429);
+        $this->post('/join-request', [
+            ...$payload,
+            'name' => 'Rider Uji Throttle Tiga',
+            'email' => 'throttle-tiga@contoh.id',
+        ])->assertStatus(429);
     }
 }

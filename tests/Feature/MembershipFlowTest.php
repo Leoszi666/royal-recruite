@@ -36,6 +36,9 @@ class MembershipFlowTest extends TestCase
     {
         $response = $this->post('/join-request', [
             'name' => 'Andi Saputra',
+            'email' => 'andi@contoh.id',
+            'password' => 'password-rahasia',
+            'password_confirmation' => 'password-rahasia',
             'phone' => '0812-3456-7890',
             'bike' => 'Classic 350',
             'chapter_id' => $this->chapter->id,
@@ -47,6 +50,38 @@ class MembershipFlowTest extends TestCase
             'request_code' => 'JR-0001',
             'status' => JoinRequest::STATUS_PENDING,
         ]);
+
+        // Registrasi akun = pengajuan keanggotaan: akun dibuat pending.
+        $user = User::query()->where('email', 'andi@contoh.id')->firstOrFail();
+        $this->assertNull($user->approved_at);
+        $this->assertSame(User::ROLE_MEMBER, $user->role);
+        $this->assertDatabaseHas('join_requests', [
+            'request_code' => 'JR-0001',
+            'user_id' => $user->id,
+        ]);
+    }
+
+    public function test_akun_pending_tidak_bisa_login_sebelum_disetujui(): void
+    {
+        User::factory()->create([
+            'email' => 'pending@contoh.id',
+            'password' => 'password-rahasia',
+            'approved_at' => null,
+        ]);
+
+        $this
+            ->post('/login', [
+                'email' => 'pending@contoh.id',
+                'password' => 'password-rahasia',
+            ])
+            ->assertSessionHasErrors(['email' => 'Akun Anda belum diaktifkan — menunggu persetujuan pengurus.']);
+
+        $this->assertGuest();
+    }
+
+    public function test_halaman_registrasi_mengarah_ke_form_keanggotaan(): void
+    {
+        $this->get('/register')->assertRedirect(route('home').'#iuran');
     }
 
     public function test_kode_pengajuan_berurutan(): void
@@ -63,6 +98,9 @@ class MembershipFlowTest extends TestCase
 
         $this->post('/join-request', [
             'name' => 'Baru',
+            'email' => 'kode-berikut@contoh.id',
+            'password' => 'password-rahasia',
+            'password_confirmation' => 'password-rahasia',
             'phone' => '0813-1111-2222',
             'bike' => 'Meteor 350',
             'chapter_id' => $this->chapter->id,
@@ -71,7 +109,44 @@ class MembershipFlowTest extends TestCase
         $this->assertDatabaseHas('join_requests', ['request_code' => 'JR-0008', 'name' => 'Baru']);
     }
 
-    public function test_admin_menyetujui_pengajuan_membuat_profil_member_tanpa_akun(): void
+    public function test_admin_menyetujui_pengajuan_mengaktifkan_akun_dan_menerbitkan_profil(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+
+        $user = User::factory()->create([
+            'name' => 'Budi Susilo',
+            'email' => 'budi@contoh.id',
+            'role' => User::ROLE_MEMBER,
+            'approved_at' => null,
+        ]);
+
+        $joinRequest = JoinRequest::create([
+            'request_code' => 'JR-0001',
+            'user_id' => $user->id,
+            'name' => 'Budi Susilo',
+            'phone' => '0812-3456-7890',
+            'bike' => 'Classic 350',
+            'chapter_id' => $this->chapter->id,
+            'status' => JoinRequest::STATUS_PENDING,
+            'submitted_at' => now(),
+        ]);
+
+        $response = $this->actingAs($admin)->post("/admin/join-requests/{$joinRequest->id}/approve");
+
+        $response->assertRedirect();
+        $this->assertNotNull($user->fresh()->approved_at);
+        $this->assertDatabaseHas('members', [
+            'member_code' => 'RR-BDG-001',
+            'name' => 'Budi Susilo',
+            'user_id' => $user->id,
+        ]);
+        $this->assertDatabaseHas('join_requests', [
+            'id' => $joinRequest->id,
+            'status' => JoinRequest::STATUS_APPROVED,
+        ]);
+    }
+
+    public function test_admin_menyetujui_pengajuan_legacy_tanpa_akun(): void
     {
         $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
@@ -123,6 +198,40 @@ class MembershipFlowTest extends TestCase
             'status' => JoinRequest::STATUS_REJECTED,
             'note' => 'STNK belum diverifikasi',
         ]);
+        $this->assertDatabaseCount('members', 0);
+    }
+
+    public function test_admin_menolak_pengajuan_menghapus_akun_pending(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+
+        $user = User::factory()->create([
+            'email' => 'dewi@contoh.id',
+            'role' => User::ROLE_MEMBER,
+            'approved_at' => null,
+        ]);
+
+        $joinRequest = JoinRequest::create([
+            'request_code' => 'JR-0003',
+            'user_id' => $user->id,
+            'name' => 'Dewi Anggraini',
+            'phone' => '0812-9911-2233',
+            'bike' => 'Shotgun 650',
+            'chapter_id' => $this->chapter->id,
+            'status' => JoinRequest::STATUS_PENDING,
+            'submitted_at' => now(),
+        ]);
+
+        $this
+            ->actingAs($admin)
+            ->post("/admin/join-requests/{$joinRequest->id}/reject", ['note' => 'STNK belum diverifikasi'])
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('join_requests', [
+            'id' => $joinRequest->id,
+            'status' => JoinRequest::STATUS_REJECTED,
+        ]);
+        $this->assertDatabaseMissing('users', ['id' => $user->id]);
         $this->assertDatabaseCount('members', 0);
     }
 

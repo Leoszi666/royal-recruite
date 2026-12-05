@@ -22,6 +22,7 @@ class UserAndMemberSeeder extends Seeder
             'password' => 'password',
             'phone' => '0811-1000-0001',
             'role' => User::ROLE_ADMIN,
+            'approved_at' => now(),
         ]);
 
         $this->createMember($admin, $chapters['BDG'], 'Pengurus Royal Recruite', 'Bullet 350', 'RN-ADM-01', 'ketua_chapter', '2024-08-17', '2026-01-01', '2027-01-01');
@@ -50,6 +51,7 @@ class UserAndMemberSeeder extends Seeder
                 'password' => 'password',
                 'phone' => $rider['phone'],
                 'role' => User::ROLE_MEMBER,
+                'approved_at' => now(),
             ]);
 
             $memberCode = sprintf('RR-%s-%03d', $code, $sequence[$code]);

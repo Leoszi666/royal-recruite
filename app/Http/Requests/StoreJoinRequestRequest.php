@@ -15,6 +15,8 @@ class StoreJoinRequestRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
             'phone' => ['required', 'string', 'max:32', 'regex:/^[0-9+\-\s().]+$/'],
             'bike' => ['required', 'string', 'max:64'],
             'chapter_id' => ['required', 'integer', 'exists:chapters,id'],
@@ -26,6 +28,12 @@ class StoreJoinRequestRequest extends FormRequest
     {
         return [
             'name.required' => 'Nama wajib diisi.',
+            'email.required' => 'Email wajib diisi — akan menjadi akun login Anda.',
+            'email.email' => 'Format email tidak valid.',
+            'email.unique' => 'Email sudah terdaftar. Gunakan email lain.',
+            'password.required' => 'Password wajib diisi.',
+            'password.confirmed' => 'Konfirmasi password tidak cocok.',
+            'password.min' => 'Password minimal 8 karakter.',
             'phone.required' => 'Nomor WhatsApp wajib diisi.',
             'phone.regex' => 'Format nomor WhatsApp tidak valid.',
             'bike.required' => 'Model Royal Enfield wajib dipilih.',
