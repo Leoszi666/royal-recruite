@@ -19,6 +19,8 @@
                 </div>
             @endif
 
+            @include('admin.partials.nav')
+
             <div class="bg-white shadow-sm border border-gray-200 overflow-x-auto">
                 <table class="w-full text-sm min-w-[900px]">
                     <thead>

@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Admin\ApprovalController;
+use App\Http\Controllers\Admin\EventController;
+use App\Http\Controllers\Admin\ForumDispatchController;
 use App\Http\Controllers\Admin\RiderController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ForumCommentController;
@@ -51,6 +53,19 @@ Route::middleware(['auth', 'verified', 'admin'])->prefix('admin')->name('admin.'
     Route::get('/riders', [RiderController::class, 'index'])->name('riders.index');
     Route::post('/riders/{member}/account', [RiderController::class, 'storeAccount'])->name('riders.account');
     Route::patch('/riders/{member}', [RiderController::class, 'update'])->name('riders.update');
+
+    Route::get('/events', [EventController::class, 'index'])->name('events.index');
+    Route::post('/events', [EventController::class, 'store'])->name('events.store');
+    Route::patch('/events/{event}', [EventController::class, 'update'])->name('events.update');
+    Route::delete('/events/{event}', [EventController::class, 'destroy'])->name('events.destroy');
+    Route::post('/events/{event}/toggle-publish', [EventController::class, 'togglePublish'])->name('events.toggle-publish');
+
+    Route::get('/forum', [ForumDispatchController::class, 'index'])->name('forum.index');
+    Route::post('/forum/announcements', [ForumDispatchController::class, 'storeAnnouncement'])->name('forum.announcement');
+    Route::post('/forum/{post}/pin', [ForumDispatchController::class, 'pin'])->name('forum.pin');
+    Route::post('/forum/{post}/flag', [ForumDispatchController::class, 'flag'])->name('forum.flag');
+    Route::post('/forum/{post}/reply', [ForumDispatchController::class, 'officialReply'])->name('forum.reply');
+    Route::delete('/forum/{post}', [ForumDispatchController::class, 'destroy'])->name('forum.destroy');
 });
 
 require __DIR__.'/auth.php';

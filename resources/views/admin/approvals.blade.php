@@ -19,6 +19,8 @@
                 </div>
             @endif
 
+            @include('admin.partials.nav')
+
             {{-- Antrian pending --}}
             <div class="bg-white shadow-sm border border-gray-200">
                 <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
