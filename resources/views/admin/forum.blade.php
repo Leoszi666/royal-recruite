@@ -1,7 +1,6 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-900 leading-tight">Forum Dispatch</h2>
-        <p class="text-sm text-gray-500">Moderasi forum — sematan, jawaban resmi, tindakan konten &amp; pengumuman</p>
+        <h2 class="font-extrabold uppercase tracking-widest text-lg text-gray-900 leading-tight">Forum Dispatch</h2>
     </x-slot>
 
     <div class="py-10">
@@ -14,7 +13,7 @@
             @include('admin.partials.nav')
 
             <div x-data="{ announcementOpen: false }"
-                 class="bg-surface border border-gray-200 shadow-sm p-gutter-md lg:p-gutter-lg space-y-gutter-md">
+                 class="bg-surface border border-gray-200 p-gutter-md lg:p-gutter-lg space-y-gutter-md">
 
                 <div class="flex flex-col md:flex-row md:items-center justify-between gap-gutter-md pb-gutter-md border-b border-gray-200">
                     <h3 class="font-headline text-headline-lg-mobile uppercase text-gray-900">Dispatch Forum</h3>

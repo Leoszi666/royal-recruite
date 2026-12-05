@@ -1,7 +1,6 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-900 leading-tight">Rides &amp; Events</h2>
-        <p class="text-sm text-gray-500">Kelola jadwal ride — kartu job-ticket yang tayang di landing page</p>
+        <h2 class="font-extrabold uppercase tracking-widest text-lg text-gray-900 leading-tight">Rides &amp; Events</h2>
     </x-slot>
 
     <div class="py-10">
@@ -16,7 +15,7 @@
             <div x-data="rideAdmin({
                     storeUrl: '{{ route('admin.events.store') }}',
                     updateUrl: '{{ url('admin/events') }}'
-                })" class="bg-surface border border-gray-200 shadow-sm p-gutter-md lg:p-gutter-lg space-y-gutter-lg">
+                })" class="bg-surface border border-gray-200 p-gutter-md lg:p-gutter-lg space-y-gutter-lg">
 
                 <div class="flex flex-col md:flex-row md:items-center justify-between gap-gutter-md pb-gutter-md border-b border-gray-200">
                     <h3 class="font-headline text-headline-lg-mobile uppercase text-gray-900">Rides &amp; Events</h3>

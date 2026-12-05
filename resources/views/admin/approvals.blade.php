@@ -1,7 +1,6 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-900 leading-tight">Approvals</h2>
-        <p class="text-sm text-gray-500">Verifikasi pengajuan keanggotaan (Gabung Chapter)</p>
+        <h2 class="font-extrabold uppercase tracking-widest text-lg text-gray-900 leading-tight">Approvals</h2>
     </x-slot>
 
     <div class="py-10">
@@ -14,7 +13,7 @@
             @include('admin.partials.nav')
 
             {{-- Antrian pending --}}
-            <div class="bg-white shadow-sm border border-gray-200">
+            <div class="bg-surface border border-gray-200">
                 <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
                     <h3 class="font-bold uppercase tracking-widest text-sm text-gray-900">Antrian Pending</h3>
                     <span class="text-xs font-bold text-[#F96400]">{{ $pending->count() }} pengajuan</span>
@@ -61,7 +60,7 @@
             </div>
 
             {{-- Riwayat keputusan --}}
-            <div class="bg-white shadow-sm border border-gray-200">
+            <div class="bg-surface border border-gray-200">
                 <div class="px-6 py-4 border-b border-gray-200">
                     <h3 class="font-bold uppercase tracking-widest text-sm text-gray-900">Riwayat Keputusan</h3>
                 </div>
