@@ -301,9 +301,9 @@
                     ? 'Membership kedaluwarsa sejak '.$cardDate($card->expired_at)
                     : 'Membership aktif · berlaku hingga '.$cardDate($card->expired_at) }}
             </div>
-            <a href="{{ route('membership.edit') }}" class="text-xs font-semibold uppercase tracking-widest text-gray-500 underline hover:text-[#F96400]">
+            <button type="button" @click="editOpen = true" class="text-xs font-semibold uppercase tracking-widest text-gray-500 underline hover:text-[#F96400]">
                 Kelola foto & tanda tangan
-            </a>
+            </button>
         @endif
     @else
         <button id="rp-action-btn" type="button" onclick="toggleRiderPass()" class="w-full px-6 py-3 bg-[#161616] text-white font-bold uppercase tracking-widest hover:bg-[#F96400] transition-colors">

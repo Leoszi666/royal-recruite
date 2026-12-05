@@ -16,7 +16,7 @@
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-surface text-on-surface font-body antialiased overflow-x-hidden" x-data="{ mobileOpen: false, notifOpen: false, mapOpen: false, selected: 'Bandung' }">
+<body class="bg-surface text-on-surface font-body antialiased overflow-x-hidden" x-data="{ mobileOpen: false, notifOpen: false, mapOpen: false, editOpen: false, selected: 'Bandung' }">
     <div class="min-h-screen flex flex-col">
 
         <!-- Navbar: link kiri, emblem tengah, aksi kanan -->
@@ -149,5 +149,60 @@
             @endforelse
         </div>
     </aside>
+
+    @auth
+        <!-- Drawer Kelola Kartu Member -->
+        <div x-show="editOpen" x-cloak @click="editOpen = false" class="fixed inset-0 z-40 bg-secondary/45" aria-hidden="true"></div>
+        <aside x-cloak :class="editOpen ? '' : 'translate-x-full'" class="fixed top-0 right-0 z-50 h-full w-80 max-w-full bg-surface border-l border-outline-variant transition-transform duration-surface-enter flex flex-col" aria-label="Kelola Kartu Member">
+            <div class="flex items-center justify-between p-gutter-md border-b border-outline-variant">
+                <span class="font-title text-title-lg uppercase text-on-surface">Kelola Kartu</span>
+                <button @click="editOpen = false" class="w-8 h-8 hover:bg-surface-container-low flex items-center justify-center text-on-surface-variant" aria-label="Tutup Kelola Kartu">
+                    <span class="material-symbols-outlined text-title-lg" aria-hidden="true">close</span>
+                </button>
+            </div>
+            <div class="flex-1 overflow-y-auto p-gutter-md space-y-gutter-md">
+                <div>
+                    <h4 class="font-label text-label-lg uppercase text-on-surface">Foto Kartu Member</h4>
+                    <p class="font-body text-body-sm text-on-surface-variant mt-1">Rasio potret 176×196. JPG/PNG/WEBP maksimal 2 MB.</p>
+                    @if ($member?->photo_path)
+                        <img src="{{ asset('storage/'.$member->photo_path) }}" alt="Foto saat ini" class="mt-3 h-40 w-36 object-cover border border-outline-variant">
+                    @endif
+                    <form method="POST" action="{{ route('membership.photo') }}" enctype="multipart/form-data" class="mt-3 space-y-3">
+                        @csrf
+                        <input type="file" name="photo" required
+                               class="block w-full text-sm text-on-surface-variant file:mr-3 file:border-0 file:bg-secondary file:px-4 file:py-2 file:text-xs file:font-bold file:uppercase file:tracking-widest file:text-on-secondary hover:file:bg-primary hover:file:text-on-primary">
+                        @error('photo') <p class="text-xs font-semibold text-[#c93318]">{{ $message }}</p> @enderror
+                        <button type="submit" class="w-full px-5 py-2.5 bg-secondary text-on-secondary font-label text-label-sm uppercase hover:bg-primary hover:text-on-primary transition-colors">
+                            Unggah Foto
+                        </button>
+                    </form>
+                </div>
+                <div class="pt-gutter-sm border-t border-outline-variant">
+                    <h4 class="font-label text-label-lg uppercase text-on-surface">Tanda Tangan</h4>
+                    <p class="font-body text-body-sm text-on-surface-variant mt-1">Tampil di kanan bawah kartu. JPG/PNG/WEBP maksimal 2 MB.</p>
+                    @if ($member?->signature_path)
+                        <img src="{{ asset('storage/'.$member->signature_path) }}" alt="Tanda tangan saat ini" class="mt-3 h-12 object-contain border border-outline-variant px-3 py-1">
+                    @endif
+                    <form method="POST" action="{{ route('membership.signature') }}" enctype="multipart/form-data" class="mt-3 space-y-3">
+                        @csrf
+                        <input type="file" name="signature" required
+                               class="block w-full text-sm text-on-surface-variant file:mr-3 file:border-0 file:bg-secondary file:px-4 file:py-2 file:text-xs file:font-bold file:uppercase file:tracking-widest file:text-on-secondary hover:file:bg-primary hover:file:text-on-primary">
+                        @error('signature') <p class="text-xs font-semibold text-[#c93318]">{{ $message }}</p> @enderror
+                        <button type="submit" class="w-full px-5 py-2.5 bg-secondary text-on-secondary font-label text-label-sm uppercase hover:bg-primary hover:text-on-primary transition-colors">
+                            Unggah Tanda Tangan
+                        </button>
+                    </form>
+                </div>
+            </div>
+            <div class="p-gutter-md border-t border-outline-variant">
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button type="submit" class="w-full px-5 py-2.5 border border-outline-variant text-on-surface font-label text-label-sm uppercase hover:border-[#c93318] hover:text-[#c93318] transition-colors">
+                        Sign Out
+                    </button>
+                </form>
+            </div>
+        </aside>
+    @endauth
 </body>
 </html>

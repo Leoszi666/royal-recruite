@@ -77,17 +77,6 @@ class MembershipController extends Controller
             ->with('status', 'Membership diperpanjang hingga '.$card->expired_at->translatedFormat('d F Y').'.');
     }
 
-    public function edit(Request $request)
-    {
-        $member = $request->user()->member;
-
-        if (! $member) {
-            return redirect()->to(route('home').'#iuran')->with('error', 'Profil keanggotaan Anda belum dibuat oleh pengurus.');
-        }
-
-        return view('membership.edit', ['member' => $member]);
-    }
-
     public function updatePhoto(Request $request)
     {
         $member = $request->user()->member;

@@ -21,7 +21,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // Rider Pass (aktivasi wajib login dulu — Q4)
     Route::post('/rider-pass/activate', [MembershipController::class, 'activate'])->name('membership.activate');
     Route::post('/dashboard/membership/renew', [MembershipController::class, 'renew'])->name('membership.renew');
-    Route::get('/dashboard/membership/edit', [MembershipController::class, 'edit'])->name('membership.edit');
     Route::post('/dashboard/membership/photo', [MembershipController::class, 'updatePhoto'])->name('membership.photo');
     Route::post('/dashboard/membership/signature', [MembershipController::class, 'updateSignature'])->name('membership.signature');
 
