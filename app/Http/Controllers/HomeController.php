@@ -28,27 +28,31 @@ class HomeController extends Controller
             ->orderBy('name')
             ->get();
 
-        $events = Event::query()
+        // Semua ride terpublikasi ikut tampil di slider: agenda mendatang
+        // di depan (urut tanggal), ride yang sudah lewat menyusul di belakang
+        // (terbaru dulu) agar tidak ada data yang hilang dari view.
+        $today = now()->toDateString();
+
+        $allEvents = Event::query()
             ->with('chapter')
             ->where('is_published', true)
-            ->upcoming()
             ->orderBy('event_date')
-            ->limit(6)
             ->get();
 
-        if ($events->isEmpty()) {
-            $events = Event::query()
-                ->with('chapter')
-                ->where('is_published', true)
-                ->orderByDesc('event_date')
-                ->limit(6)
-                ->get();
-        }
+        $upcomingEvents = $allEvents
+            ->filter(fn (Event $event) => $event->event_date->toDateString() >= $today)
+            ->values();
+        $pastEvents = $allEvents
+            ->filter(fn (Event $event) => $event->event_date->toDateString() < $today)
+            ->sortByDesc('event_date')
+            ->values();
+        $events = $upcomingEvents->concat($pastEvents);
+        $nextEvent = $upcomingEvents->first();
 
         $stats = [
             'chapters' => $chapters->count().' Kota',
             'riders' => Member::count(),
-            'next_ride' => $events->first()?->event_date?->locale('id')->translatedFormat('d M') ?? '—',
+            'next_ride' => $nextEvent?->event_date?->locale('id')->translatedFormat('d M') ?? '—',
         ];
 
         $user = $request->user();
@@ -94,7 +98,7 @@ class HomeController extends Controller
             'chapters' => $chapters,
             'events' => $events,
             'stats' => $stats,
-            'nextEvent' => $events->first(),
+            'nextEvent' => $nextEvent,
             'member' => $member,
             'card' => $card,
             'bikeModels' => config('royalrecruite.bike_models'),
