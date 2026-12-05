@@ -190,7 +190,7 @@
                                     <input id="join-password-confirmation" name="password_confirmation" type="password" required autocomplete="new-password" placeholder="Ulangi password">
                                 </div>
                                 <div class="field" style="grid-column: span 2;">
-                                    <label for="join-stnk">Unggah STNK (opsional, maks 4 MB — JPG/PNG/WEBP/PDF)</label>
+                                    <label for="join-stnk">Unggah STNK</label>
                                     <input id="join-stnk" name="stnk" type="file">
                                 </div>
                             </div>
