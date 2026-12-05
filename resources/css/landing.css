@@ -50,14 +50,37 @@
 
 .rp-flip-inner {
     position: relative;
-    transition: transform 0.28s ease-in-out;
+    transform-style: preserve-3d;
+    transition: transform 0.45s ease-in-out;
 }
 
-.rp-flip-face-back { display: none; }
+.rp-flip-inner.show-back {
+    transform: rotateY(180deg);
+}
 
-.rp-flip-inner.show-back .rp-flip-face-back { display: block; }
+/* Dua sisi bertumpuk: sisi belakang prat rotasi 180°, keduanya
+   menyembunyikan backface agar animasi flip 3D berjalan. */
+.rp-card-stage,
+.rp-flip-face-back {
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+}
 
-.rp-flip-inner.show-back > .rp-card-stage { display: none; }
+.rp-flip-face-back {
+    position: absolute;
+    inset: 0;
+    max-width: 720px;
+    margin: 0 auto;
+    transform: rotateY(180deg);
+}
+
+.rp-flip-inner.show-back > .rp-card-stage { pointer-events: none; }
+
+.rp-flip-inner:not(.show-back) .rp-flip-face-back { pointer-events: none; }
+
+@media (prefers-reduced-motion: reduce) {
+    .rp-flip-inner { transition: none; }
+}
 
 .rp-card-stage {
     position: relative;

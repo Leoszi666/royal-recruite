@@ -178,7 +178,6 @@
                                 <label for="join-stnk">Unggah STNK (opsional, maks 4 MB — JPG/PNG/WEBP/PDF)</label>
                                 <input id="join-stnk" name="stnk" type="file">
                             </div>
-                            <p class="form-note">Pengajuan ditinjau oleh pengurus. Setelah disetujui, profil rider diterbitkan dan akun login dibuat manual oleh admin.</p>
                             <button type="submit" class="form-submit">Kirim Pengajuan</button>
                         </div>
                     </form>
