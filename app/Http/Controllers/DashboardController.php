@@ -18,9 +18,7 @@ class DashboardController extends Controller
         return view('dashboard', [
             'member' => $member,
             'card' => $card,
-            'chapters' => $member && ! $card
-                ? Chapter::query()->where('is_active', true)->orderBy('name')->get()
-                : collect(),
+            'chapters' => Chapter::query()->where('is_active', true)->orderBy('name')->get(),
             'bikeModels' => config('royalrecruite.bike_models'),
         ]);
     }

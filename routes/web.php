@@ -3,14 +3,13 @@
 use App\Http\Controllers\Admin\ApprovalController;
 use App\Http\Controllers\Admin\RiderController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\HomeController;
 use App\Http\Controllers\JoinRequestController;
 use App\Http\Controllers\MembershipController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-})->name('home');
+Route::get('/', [HomeController::class, 'index'])->name('home');
 
 // Keanggotaan — pengajuan gabung chapter (publik)
 Route::get('/gabung', [JoinRequestController::class, 'create'])->name('join.create');
