@@ -134,10 +134,55 @@
             </div>
         </div>
 
-        <!-- Sisi belakang: aktivasi / perpanjang / menunggu -->
+        <!-- Sisi belakang: aktivasi / perpanjang / menunggu / gabung chapter -->
         <div class="rp-flip-face-back">
             @if (! $hasUser)
-                {{-- Aktivasi wajib login (PRD Q4): tamu diarahkan ke halaman gabung --}}
+                {{-- Tamu: form pengajuan Gabung Chapter (pindah dari halaman /gabung) --}}
+                <div class="rp-form-stage">
+                    <form method="POST" action="{{ route('join.store') }}" enctype="multipart/form-data" class="rp-form-card">
+                        @csrf
+                        <div class="form-head">
+                            <div>
+                                <h3>Gabung Chapter</h3>
+                            </div>
+                            <span class="form-head-tag">Rider Pass</span>
+                        </div>
+                        <div class="form-body">
+                            <div class="form-grid">
+                                <div class="field">
+                                    <label for="join-name">Nama Lengkap</label>
+                                    <input id="join-name" name="name" type="text" value="{{ old('name') }}" required autocomplete="name" placeholder="Nama sesuai KTP">
+                                </div>
+                                <div class="field">
+                                    <label for="join-phone">Nomor WhatsApp</label>
+                                    <input id="join-phone" name="phone" type="text" value="{{ old('phone') }}" required placeholder="08xx xxxx xxxx">
+                                </div>
+                                <div class="field">
+                                    <label for="join-bike">Model Royal Enfield</label>
+                                    <select id="join-bike" name="bike" required>
+                                        @foreach ($bikeModels as $model)
+                                            <option value="{{ $model }}" @selected(old('bike') === $model)>{{ $model }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                                <div class="field">
+                                    <label for="join-chapter">Chapter</label>
+                                    <select id="join-chapter" name="chapter_id" required>
+                                        @foreach ($chapters as $chapter)
+                                            <option value="{{ $chapter->id }}" @selected(old('chapter_id') == $chapter->id)>{{ $chapter->name }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="field" style="margin-top: 14px;">
+                                <label for="join-stnk">Unggah STNK (opsional, maks 4 MB — JPG/PNG/WEBP/PDF)</label>
+                                <input id="join-stnk" name="stnk" type="file">
+                            </div>
+                            <p class="form-note">Pengajuan ditinjau oleh pengurus. Setelah disetujui, profil rider diterbitkan dan akun login dibuat manual oleh admin.</p>
+                            <button type="submit" class="form-submit">Kirim Pengajuan</button>
+                        </div>
+                    </form>
+                </div>
             @elseif(! $hasMember)
                 {{-- Belum terhubung ke profil member: admin belum menyetujui / membuat profil --}}
                 <div class="rp-form-stage">
@@ -158,7 +203,6 @@
                                 <div class="renew-row"><span>Status</span><b>Menunggu Admin</b></div>
                                 <div class="renew-row"><span>Akun</span><b>{{ auth()->user()->email }}</b></div>
                             </div>
-                            <a href="{{ route('join.create') }}" class="form-submit flex items-center justify-center no-underline" style="text-decoration: none;">Ajukan Gabung Chapter</a>
                         </div>
                     </div>
                 </div>
@@ -251,12 +295,9 @@
             </a>
         @endif
     @else
-        <a href="{{ route('join.create') }}" class="w-full px-6 py-3 bg-[#161616] text-white font-bold uppercase tracking-widest hover:bg-[#F96400] transition-colors text-center no-underline">
+        <button id="rp-action-btn" type="button" onclick="toggleRiderPass()" class="w-full px-6 py-3 bg-[#161616] text-white font-bold uppercase tracking-widest hover:bg-[#F96400] transition-colors">
             Dapatkan Membership
-        </a>
-        <div class="text-sm font-semibold text-gray-500">
-            Aktivasi Rider Pass memerlukan akun — login terlebih dahulu.
-        </div>
+        </button>
     @endif
 </div>
 
@@ -277,9 +318,7 @@
         inner.classList.toggle('show-back');
         var btn = document.getElementById('rp-action-btn');
         var showBack = inner.classList.contains('show-back');
-        @if ($hasMember)
-            if (btn) btn.textContent = showBack ? 'Kembali' : "{{ $hasCard ? 'Perpanjang Membership' : 'Dapatkan Membership' }}";
-        @endif
+        if (btn) btn.textContent = showBack ? 'Kembali' : "{{ $hasUser ? ($hasCard ? 'Perpanjang Membership' : 'Dapatkan Membership') : 'Dapatkan Membership' }}";
         scaleRiderPassStage();
     }
 

@@ -3,7 +3,6 @@
         <h2 class="font-semibold text-xl text-gray-900 leading-tight">
             Rider Pass
         </h2>
-        <p class="text-sm text-gray-500">Kartu keanggotaan digital Royal Recruite Nusantara</p>
     </x-slot>
 
     <div class="py-10">

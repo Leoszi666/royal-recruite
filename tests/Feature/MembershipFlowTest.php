@@ -293,7 +293,7 @@ class MembershipFlowTest extends TestCase
     {
         $this->seed();
 
-        $this->get('/gabung')->assertOk()->assertSee('Gabung Chapter');
+        $this->get('/')->assertOk()->assertSee('Dapatkan Membership')->assertSee('Kirim Pengajuan');
 
         $admin = User::query()->where('email', 'admin@royalrecruite.id')->firstOrFail();
         $this->actingAs($admin)

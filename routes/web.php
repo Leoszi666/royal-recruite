@@ -15,8 +15,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
-// Keanggotaan — pengajuan gabung chapter (publik, anti spam)
-Route::get('/gabung', [JoinRequestController::class, 'create'])->name('join.create');
+// Keanggotaan — pengajuan gabung chapter (form ada di balik kartu Rider Pass, publik, anti spam)
 Route::post('/join-request', [JoinRequestController::class, 'store'])->middleware('throttle:join-form')->name('join.store');
 
 Route::get('/dashboard', [DashboardController::class, 'index'])

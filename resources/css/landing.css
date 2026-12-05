@@ -519,6 +519,12 @@
     background: #d93b1f;
 }
 
+.rp-form-card .field input[type="file"] {
+    height: auto;
+    padding: 9px 12px;
+    font-size: 12px;
+}
+
 .rp-form-card .renew-rows {
     display: flex;
     flex-direction: column;

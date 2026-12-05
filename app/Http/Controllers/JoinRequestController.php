@@ -3,20 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreJoinRequestRequest;
-use App\Models\Chapter;
 use App\Models\JoinRequest;
 use App\Support\RrCodes;
 
 class JoinRequestController extends Controller
 {
-    public function create()
-    {
-        return view('join', [
-            'chapters' => Chapter::query()->where('is_active', true)->orderBy('name')->get(),
-            'bikeModels' => config('royalrecruite.bike_models'),
-        ]);
-    }
-
     public function store(StoreJoinRequestRequest $request)
     {
         $data = $request->validated();
@@ -34,7 +25,7 @@ class JoinRequestController extends Controller
         ]);
 
         return redirect()
-            ->route('join.create')
+            ->to(route('home').'#iuran')
             ->with('status', 'Pengajuan '.$joinRequest->request_code.' berhasil dikirim. Pengurus akan meninjau berkas Anda; akun dibuat manual oleh admin setelah disetujui.');
     }
 }

@@ -50,7 +50,7 @@
                 @auth
                     <a href="{{ route('dashboard') }}" class="px-6 py-3 bg-primary text-on-primary font-label text-label-lg uppercase hover:bg-secondary hover:text-on-secondary transition-colors">Dashboard</a>
                 @else
-                    <a href="{{ route('join.create') }}" class="px-6 py-3 bg-primary text-on-primary font-label text-label-lg uppercase hover:bg-secondary hover:text-on-secondary transition-colors">Gabung Chapter</a>
+                    <a href="{{ route('home').'#iuran' }}" class="px-6 py-3 bg-primary text-on-primary font-label text-label-lg uppercase hover:bg-secondary hover:text-on-secondary transition-colors">Gabung Chapter</a>
                 @endauth
                 <a href="#kegiatan" class="px-6 py-3 border border-on-secondary/60 text-on-secondary font-label text-label-lg uppercase hover:bg-on-secondary hover:text-secondary transition-colors flex items-center">Lihat Kegiatan</a>
             </div>

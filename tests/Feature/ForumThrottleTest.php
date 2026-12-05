@@ -78,7 +78,7 @@ class ForumThrottleTest extends TestCase
 
         foreach (['Satu', 'Dua'] as $suffix) {
             $this->post('/join-request', [...$payload, 'name' => 'Rider Uji Throttle '.$suffix])
-                ->assertRedirect(route('join.create'));
+                ->assertRedirect(route('home').'#iuran');
         }
 
         $this->post('/join-request', $payload)
