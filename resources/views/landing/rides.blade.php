@@ -105,9 +105,6 @@
                                         <h3 class="event-title">{{ $event->title }}</h3>
                                         <p class="event-subtitle">{{ $event->subtitle }}</p>
                                     </div>
-                                    @if ($event->description)
-                                        <p class="event-desc">{{ $event->description }}</p>
-                                    @endif
                                     <div class="dashed-divider"></div>
                                     <div class="info-boxes">
                                         <div class="info-pill">
