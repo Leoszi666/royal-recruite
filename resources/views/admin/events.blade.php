@@ -2,7 +2,7 @@
     <div class="py-10">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
 
-            <h1 class="font-headline text-headline-lg-mobile uppercase text-gray-900">Rides &amp; Events</h1>
+            @include('admin.partials.nav')
 
             <x-flash :message="session('status')" :autoDismiss="6000" />
 

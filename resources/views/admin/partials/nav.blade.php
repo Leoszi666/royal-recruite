@@ -7,10 +7,10 @@
         ['route' => 'admin.forum.index', 'label' => 'Forum Dispatch', 'match' => 'admin.forum*'],
     ];
 @endphp
-<nav class="flex flex-wrap bg-white border border-gray-200 divide-x divide-gray-200">
+<nav class="flex flex-wrap bg-surface border border-gray-200 divide-x divide-gray-200">
     @foreach ($adminNav as $item)
         <a href="{{ route($item['route']) }}"
-           class="px-4 py-2.5 text-xs font-extrabold uppercase tracking-widest transition-colors {{ request()->routeIs($item['match']) ? 'bg-[#0d0e10] text-white' : 'text-gray-500 hover:text-gray-900 hover:bg-gray-50' }}">
+           class="px-4 py-2.5 font-label text-label-sm uppercase transition-colors {{ request()->routeIs($item['match']) ? 'bg-secondary text-white' : 'text-gray-500 hover:text-gray-900 hover:bg-surface-container-low' }}">
             {{ $item['label'] }}
         </a>
     @endforeach
