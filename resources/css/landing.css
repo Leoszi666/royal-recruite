@@ -2,6 +2,16 @@
    Royal Recruite — landing & komponen bersama (port dari ui-html/dashboard.html)
    ===================================================================== */
 
+/* Token spacing — dipakai sebagai CSS var (var(--gutter-*));
+   utilitas Tailwind px-gutter-* bersumber dari tailwind.config.js */
+:root {
+    --gutter-xs: 4px;
+    --gutter-sm: 8px;
+    --gutter-md: 16px;
+    --gutter-lg: 24px;
+    --gutter-xl: 32px;
+}
+
 [x-cloak] {
     display: none !important;
 }
@@ -727,6 +737,31 @@
     flex-shrink: 0;
 }
 
+/* Mobile: proporsi lebih rapat + judul next ride boleh 2 baris */
+@media (max-width: 639px) {
+    .stat-cell {
+        padding: 12px 10px;
+    }
+
+    .stat-value {
+        font-size: 20px;
+        line-height: 24px;
+    }
+
+    .next-ride-link {
+        padding: 12px var(--gutter-md);
+    }
+
+    .next-ride-title {
+        white-space: normal;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+}
+
 @media (min-width: 640px) {
     .info-bar-grid {
         grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -807,7 +842,8 @@
 
 .flip-card {
     background-color: transparent;
-    height: 500px;
+    min-height: 500px;
+    display: flex;
     perspective: 1200px;
     cursor: pointer;
 }
@@ -815,7 +851,8 @@
 .flip-card-inner {
     position: relative;
     width: 100%;
-    height: 100%;
+    display: flex;
+    flex-direction: column;
     transition: transform 0.65s cubic-bezier(0.4, 0.2, 0.2, 1);
     transform-style: preserve-3d;
 }
@@ -858,6 +895,22 @@
 
 .flip-card-back::before {
     background: linear-gradient(135deg, rgba(255, 255, 255, 0.06) 0%, rgba(22, 22, 22, 0.35) 100%);
+}
+
+/* Sisi depan in-flow menentukan tinggi kartu (grid stretch menyamakan
+   se-row); sisi belakang tetap absolute menutupi seluruh kartu.
+   Tanpa ini deskripsi panjang terpotong karena kartu berikang 500px. */
+.flip-card-front {
+    position: relative;
+    inset: auto;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+.flip-card-front .card-border-frame {
+    flex: 1;
+    height: auto;
 }
 
 .card-border-frame {
@@ -919,11 +972,6 @@
     line-height: 1.5;
     color: rgba(255, 255, 255, 0.78);
     margin: 6px 0 0 0;
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    line-clamp: 3;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
 }
 
 .dashed-divider {
@@ -987,20 +1035,14 @@
 }
 
 .flip-hint {
-    margin-top: auto;
-    padding-top: 10px;
+    margin-top: 12px;
     font-size: 0.72rem;
     text-align: right;
     opacity: 0.75;
 }
 
-/* Mobile: padatkan kartu agar deskripsi + 3 pill tetap muat di 500px */
+/* Mobile: rapatkan spacing kartu tiket */
 @media (max-width: 639px) {
-    .event-desc {
-        -webkit-line-clamp: 2;
-        line-clamp: 2;
-    }
-
     .dashed-divider {
         margin: 12px 0;
     }
