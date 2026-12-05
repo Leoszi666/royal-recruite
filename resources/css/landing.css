@@ -802,10 +802,12 @@
 }
 
 @media (max-width: 639px) {
-    /* Mobile: tanpa slider — semua kartu ditumpuk vertikal dan tampil
-       penuh, tidak ada kartu yang terpotong di tepi layar */
+    /* Mobile: tanpa slider — semua kartu ditumpuk vertikal LEBAR PENUH.
+       Flex dipakai agar lebar kartu tidak terpengaruh grid-auto-columns
+       (1/3 lebar) dari rule dasar yang membuat kartu tampak terpotong. */
     .event-grid {
-        grid-auto-flow: row;
+        display: flex;
+        flex-direction: column;
         gap: 20px;
         overflow: visible;
         transform: none !important;
