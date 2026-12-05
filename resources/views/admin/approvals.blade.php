@@ -40,10 +40,10 @@
                                             Setujui
                                         </button>
                                     </form>
-                                    <form method="POST" action="{{ route('admin.approvals.reject', $req) }}" class="flex items-stretch gap-2">
+                                    <form method="POST" action="{{ route('admin.approvals.reject', $req) }}" class="flex flex-col sm:flex-row items-stretch gap-2">
                                         @csrf
                                         <input type="text" name="note" placeholder="Catatan penolakan (opsional)"
-                                               class="border border-gray-200 bg-gray-50 px-3 py-2 text-sm focus:border-[#F96400] focus:ring-0">
+                                               class="flex-1 min-w-0 border border-gray-200 bg-gray-50 px-3 py-2 text-sm focus:border-[#F96400] focus:ring-0">
                                         <button type="submit" class="bg-white border border-[#d93b1f] px-5 py-2 text-xs font-extrabold uppercase tracking-widest text-[#c93318] hover:bg-[#d93b1f] hover:text-white transition-colors">
                                             Tolak
                                         </button>
@@ -64,8 +64,9 @@
                 @if ($decided->isEmpty())
                     <p class="px-6 py-8 text-sm text-gray-500">Belum ada keputusan.</p>
                 @else
-                    <table class="w-full text-sm">
-                        <thead>
+                    <div class="overflow-x-auto">
+                        <table class="w-full min-w-[768px] text-sm">
+                            <thead>
                             <tr class="text-left text-xs font-extrabold uppercase tracking-widest text-gray-500 border-b border-gray-200">
                                 <th class="px-6 py-3">Kode</th>
                                 <th class="px-6 py-3">Nama</th>
@@ -90,8 +91,9 @@
                                     <td class="px-6 py-3 text-gray-500">{{ $req->decided_at?->translatedFormat('d M Y H:i') }}</td>
                                 </tr>
                             @endforeach
-                        </tbody>
-                    </table>
+                            </tbody>
+                        </table>
+                    </div>
                 @endif
             </div>
 

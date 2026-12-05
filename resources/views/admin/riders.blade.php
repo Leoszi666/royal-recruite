@@ -63,12 +63,6 @@
                     </tbody>
                 </table>
             </div>
-
-            <p class="text-xs font-semibold text-gray-500">
-                Menyetujui pengajuan di menu Approvals hanya membuat profil member tanpa akun.
-                Akun login dibuat manual di halaman ini sesuai kebijakan keanggotaan.
-            </p>
-
         </div>
     </div>
 </x-app-layout>
