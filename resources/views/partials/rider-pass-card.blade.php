@@ -393,12 +393,45 @@
                             <input id="popup-profile-email" name="email" type="email" value="{{ old('email', auth()->user()->email) }}" required autocomplete="email"
                                    class="mt-1.5 block w-full border-gray-300 focus:border-[#F96400] focus:ring-[#F96400] text-sm">
                         </div>
+                        <div>
+                            <label for="popup-profile-phone" class="block text-xs font-extrabold uppercase tracking-widest text-gray-900">Nomor Telepon</label>
+                            <input id="popup-profile-phone" name="phone" type="tel" value="{{ old('phone', auth()->user()->phone ?? $member?->phone) }}" required autocomplete="tel" placeholder="08xx xxxx xxxx"
+                                   class="mt-1.5 block w-full border-gray-300 focus:border-[#F96400] focus:ring-[#F96400] text-sm">
+                        </div>
                         @error('name') <p class="text-xs font-semibold text-[#c93318]">{{ $message }}</p> @enderror
                         @error('email') <p class="text-xs font-semibold text-[#c93318]">{{ $message }}</p> @enderror
+                        @error('phone') <p class="text-xs font-semibold text-[#c93318]">{{ $message }}</p> @enderror
                         <button type="submit" class="w-full px-5 py-2.5 bg-[#0d0e10] text-white text-xs font-extrabold uppercase tracking-widest hover:bg-[#F96400] transition-colors">
                             Simpan Perubahan
                         </button>
                     </form>
+
+                    <form method="POST" action="{{ route('password.update') }}" class="mt-6 pt-5 border-t border-gray-200 space-y-4">
+                        @method('put')
+                        @csrf
+                        <h5 class="text-xs font-extrabold uppercase tracking-widest text-gray-900">Ganti Password</h5>
+                        <div>
+                            <label for="popup-password-current" class="block text-xs font-extrabold uppercase tracking-widest text-gray-900">Password Saat Ini</label>
+                            <input id="popup-password-current" name="current_password" type="password" required autocomplete="current-password"
+                                   class="mt-1.5 block w-full border-gray-300 focus:border-[#F96400] focus:ring-[#F96400] text-sm">
+                            @error('current_password', 'updatePassword') <p class="text-xs font-semibold text-[#c93318]">{{ $message }}</p> @enderror
+                        </div>
+                        <div>
+                            <label for="popup-password-new" class="block text-xs font-extrabold uppercase tracking-widest text-gray-900">Password Baru</label>
+                            <input id="popup-password-new" name="password" type="password" required autocomplete="new-password" placeholder="Minimal 8 karakter"
+                                   class="mt-1.5 block w-full border-gray-300 focus:border-[#F96400] focus:ring-[#F96400] text-sm">
+                        </div>
+                        <div>
+                            <label for="popup-password-confirm" class="block text-xs font-extrabold uppercase tracking-widest text-gray-900">Konfirmasi Password Baru</label>
+                            <input id="popup-password-confirm" name="password_confirmation" type="password" required autocomplete="new-password"
+                                   class="mt-1.5 block w-full border-gray-300 focus:border-[#F96400] focus:ring-[#F96400] text-sm">
+                            @error('password', 'updatePassword') <p class="text-xs font-semibold text-[#c93318]">{{ $message }}</p> @enderror
+                        </div>
+                        <button type="submit" class="w-full px-5 py-2.5 bg-[#0d0e10] text-white text-xs font-extrabold uppercase tracking-widest hover:bg-[#F96400] transition-colors">
+                            Perbarui Password
+                        </button>
+                    </form>
+
                     <form method="POST" action="{{ route('logout') }}" class="mt-6 pt-5 border-t border-gray-200">
                         @csrf
                         <button type="submit" class="w-full px-5 py-2.5 border border-gray-300 text-gray-700 text-xs font-extrabold uppercase tracking-widest hover:border-[#c93318] hover:text-[#c93318] transition-colors">

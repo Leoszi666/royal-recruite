@@ -34,6 +34,15 @@ class ProfileController extends Controller
 
         $request->user()->save();
 
+        // Kartu member membaca nama & telepon dari profil member — sinkronkan.
+        if ($member = $request->user()->member) {
+            $member->fill([
+                'name' => $request->user()->name,
+                'phone' => $request->user()->phone,
+            ]);
+            $member->save();
+        }
+
         return Redirect::back()->with('status', 'Profil berhasil diperbarui.');
     }
 
