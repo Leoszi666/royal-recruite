@@ -51,6 +51,12 @@
                         @if(auth()->user()->isAdmin())
                             <a href="{{ route('admin.approvals.index') }}" class="px-5 py-2.5 bg-surface border border-outline-variant text-on-surface font-label text-label-lg uppercase hover:border-primary transition-colors">Panel Admin</a>
                         @endif
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+                            <button type="submit" class="w-10 h-10 bg-surface border border-outline-variant flex items-center justify-center text-on-surface hover:border-primary hover:text-primary transition-colors" aria-label="Sign Out">
+                                <span class="material-symbols-outlined text-title-lg" aria-hidden="true">logout</span>
+                            </button>
+                        </form>
                     @else
                         <a href="{{ route('login') }}" class="px-5 py-2.5 bg-primary text-on-primary font-label text-label-lg uppercase hover:bg-secondary hover:text-on-secondary transition-colors">Masuk</a>
                     @endauth
@@ -117,6 +123,10 @@
                 @if(auth()->user()->isAdmin())
                     <a href="{{ route('admin.approvals.index') }}" @click="mobileOpen = false" class="mt-2 py-3 bg-secondary text-on-secondary font-label text-label-lg uppercase text-center hover:bg-primary hover:text-on-primary transition-colors">Panel Admin</a>
                 @endif
+                <form method="POST" action="{{ route('logout') }}" class="mt-2">
+                    @csrf
+                    <button type="submit" class="w-full py-3 border border-outline-variant text-on-surface font-label text-label-lg uppercase text-center hover:border-[#c93318] hover:text-[#c93318] transition-colors">Sign Out</button>
+                </form>
             @else
                 <a href="{{ route('login') }}" @click="mobileOpen = false" class="mt-2 py-3 bg-secondary text-on-secondary font-label text-label-lg uppercase text-center hover:bg-primary hover:text-on-primary transition-colors">Masuk</a>
             @endauth
