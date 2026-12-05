@@ -802,10 +802,18 @@
 }
 
 @media (max-width: 639px) {
+    /* Mobile: tanpa slider — semua kartu ditumpuk vertikal dan tampil
+       penuh, tidak ada kartu yang terpotong di tepi layar */
     .event-grid {
-        /* Kartu 80% + peek ujung kartu berikutnya agar terlihat ada
-           konten lain yang bisa di-slide */
-        grid-auto-columns: 80%;
+        grid-auto-flow: row;
+        gap: 20px;
+        overflow: visible;
+        transform: none !important;
+    }
+
+    .event-nav-btn,
+    .event-dots {
+        display: none;
     }
 }
 
