@@ -7,17 +7,9 @@
     <div class="py-10">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
 
-            @if (session('status'))
-                <div class="border-l-4 border-green-500 bg-white p-4 text-sm font-semibold text-green-700 shadow-sm">
-                    {{ session('status') }}
-                </div>
-            @endif
+            <x-flash :message="session('status')" :autoDismiss="6000" />
 
-            @if (session('error'))
-                <div class="border-l-4 border-red-500 bg-white p-4 text-sm font-semibold text-red-700 shadow-sm">
-                    {{ session('error') }}
-                </div>
-            @endif
+            <x-flash :message="session('error')" type="error" />
 
             @include('admin.partials.nav')
 

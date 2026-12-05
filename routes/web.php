@@ -15,9 +15,9 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
-// Keanggotaan — pengajuan gabung chapter (publik)
+// Keanggotaan — pengajuan gabung chapter (publik, anti spam)
 Route::get('/gabung', [JoinRequestController::class, 'create'])->name('join.create');
-Route::post('/join-request', [JoinRequestController::class, 'store'])->name('join.store');
+Route::post('/join-request', [JoinRequestController::class, 'store'])->middleware('throttle:join-form')->name('join.store');
 
 Route::get('/dashboard', [DashboardController::class, 'index'])
     ->middleware(['auth', 'verified'])
@@ -36,13 +36,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
     // Forum — feed dibaca publik di landing, CRUD untuk member (owner/admin via policy)
-    Route::post('/forum', [ForumPostController::class, 'store'])->name('forum.store');
-    Route::patch('/forum/{post}', [ForumPostController::class, 'update'])->name('forum.update');
-    Route::delete('/forum/{post}', [ForumPostController::class, 'destroy'])->name('forum.destroy');
-    Route::post('/forum/{post}/vote', [ForumPostController::class, 'vote'])->name('forum.vote');
-    Route::post('/forum/{post}/comments', [ForumCommentController::class, 'store'])->name('forum.comments.store');
-    Route::patch('/comments/{comment}', [ForumCommentController::class, 'update'])->name('forum.comments.update');
-    Route::delete('/comments/{comment}', [ForumCommentController::class, 'destroy'])->name('forum.comments.destroy');
+    Route::post('/forum', [ForumPostController::class, 'store'])->middleware('throttle:forum-writes')->name('forum.store');
+    Route::patch('/forum/{post}', [ForumPostController::class, 'update'])->middleware('throttle:forum-writes')->name('forum.update');
+    Route::delete('/forum/{post}', [ForumPostController::class, 'destroy'])->middleware('throttle:forum-writes')->name('forum.destroy');
+    Route::post('/forum/{post}/vote', [ForumPostController::class, 'vote'])->middleware('throttle:forum-votes')->name('forum.vote');
+    Route::post('/forum/{post}/comments', [ForumCommentController::class, 'store'])->middleware('throttle:forum-writes')->name('forum.comments.store');
+    Route::patch('/comments/{comment}', [ForumCommentController::class, 'update'])->middleware('throttle:forum-writes')->name('forum.comments.update');
+    Route::delete('/comments/{comment}', [ForumCommentController::class, 'destroy'])->middleware('throttle:forum-writes')->name('forum.comments.destroy');
 });
 
 Route::middleware(['auth', 'verified', 'admin'])->prefix('admin')->name('admin.')->group(function () {

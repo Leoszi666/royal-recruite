@@ -12,11 +12,7 @@
                 </div>
 
                 <div class="px-8 py-8">
-                    @if (session('status'))
-                        <div class="mb-6 border-l-4 border-green-500 bg-green-50 p-4 text-sm font-semibold text-green-700">
-                            {{ session('status') }}
-                        </div>
-                    @endif
+                    <x-flash :message="session('status')" class="mb-6" :autoDismiss="8000" />
 
                     <form method="POST" action="{{ route('join.store') }}" enctype="multipart/form-data" class="space-y-5">
                         @csrf

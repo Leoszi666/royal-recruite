@@ -9,17 +9,9 @@
     <div class="py-10">
         <div class="max-w-[760px] mx-auto px-4 sm:px-6">
 
-            @if (session('status'))
-                <div class="mb-6 border-l-4 border-green-500 bg-white p-4 text-sm font-semibold text-green-700 shadow-sm">
-                    {{ session('status') }}
-                </div>
-            @endif
+            <x-flash :message="session('status')" class="mb-6" :autoDismiss="6000" />
 
-            @if (session('error'))
-                <div class="mb-6 border-l-4 border-[#d93b1f] bg-white p-4 text-sm font-semibold text-[#c93318] shadow-sm">
-                    {{ session('error') }}
-                </div>
-            @endif
+            <x-flash :message="session('error')" type="error" class="mb-6" />
 
             @include('partials.rider-pass-card', ['member' => $member, 'card' => $card, 'chapters' => $chapters, 'bikeModels' => $bikeModels])
         </div>

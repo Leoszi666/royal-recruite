@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\ForumPost;
 use App\Models\Vote;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class ForumPostController extends Controller
 {
@@ -61,6 +62,8 @@ class ForumPostController extends Controller
      * Toggle upvote/downvote. Kolom cache `upvotes` menjadi penghitung live:
      * tanpa vote = buat baris (+value), vote sama = hapus (-value),
      * berpindah arah = update (+2x value).
+     * Dibungkus transaksi + lockForUpdate agar vote bersamaan tidak saling
+     * menimpa hitungan.
      */
     public function vote(Request $request, ForumPost $post)
     {
@@ -69,30 +72,33 @@ class ForumPostController extends Controller
         ]);
         $value = (int) $data['value'];
 
-        $vote = $post->votes()->where('user_id', $request->user()->id)->first();
+        $result = DB::transaction(function () use ($request, $post, $value) {
+            $post = ForumPost::query()->whereKey($post->getKey())->lockForUpdate()->firstOrFail();
 
-        if (! $vote) {
-            $post->votes()->create(['user_id' => $request->user()->id, 'value' => $value]);
-            $myVote = $value;
-            $delta = $value;
-        } elseif ((int) $vote->value === $value) {
-            $vote->delete();
-            $myVote = null;
-            $delta = -$value;
-        } else {
-            $vote->update(['value' => $value]);
-            $myVote = $value;
-            $delta = 2 * $value;
-        }
+            $vote = $post->votes()->where('user_id', $request->user()->id)->first();
 
-        $post->upvotes = max(0, (int) $post->upvotes + $delta);
-        $post->save();
+            if (! $vote) {
+                $post->votes()->create(['user_id' => $request->user()->id, 'value' => $value]);
+                $myVote = $value;
+                $delta = $value;
+            } elseif ((int) $vote->value === $value) {
+                $vote->delete();
+                $myVote = null;
+                $delta = -$value;
+            } else {
+                $vote->update(['value' => $value]);
+                $myVote = $value;
+                $delta = 2 * $value;
+            }
+
+            $post->upvotes = max(0, (int) $post->upvotes + $delta);
+            $post->save();
+
+            return ['upvotes' => (int) $post->upvotes, 'myVote' => $myVote];
+        });
 
         if ($request->wantsJson()) {
-            return response()->json([
-                'upvotes' => (int) $post->upvotes,
-                'myVote' => $myVote,
-            ]);
+            return response()->json($result);
         }
 
         return redirect()->to(route('home').'#faq');
