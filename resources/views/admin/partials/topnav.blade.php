@@ -11,7 +11,7 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex items-center justify-between h-16">
             <div class="shrink-0 flex items-center">
-                <a href="{{ route('dashboard') }}">
+                <a href="{{ route('home') }}">
                     <img src="{{ asset('assets/royal_recruite_logo_svg_transparan.svg') }}" alt="Royal Recruite" class="block h-9 w-auto" />
                 </a>
             </div>

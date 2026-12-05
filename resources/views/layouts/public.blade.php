@@ -51,7 +51,6 @@
                         @if(auth()->user()->isAdmin())
                             <a href="{{ route('admin.approvals.index') }}" class="px-5 py-2.5 bg-surface border border-outline-variant text-on-surface font-label text-label-lg uppercase hover:border-primary transition-colors">Panel Admin</a>
                         @endif
-                        <a href="{{ route('dashboard') }}" class="px-5 py-2.5 bg-primary text-on-primary font-label text-label-lg uppercase hover:bg-secondary hover:text-on-secondary transition-colors">Dashboard</a>
                     @else
                         <a href="{{ route('login') }}" class="px-5 py-2.5 bg-primary text-on-primary font-label text-label-lg uppercase hover:bg-secondary hover:text-on-secondary transition-colors">Masuk</a>
                     @endauth
@@ -115,7 +114,9 @@
             <hr class="border-outline-variant my-1">
             <button @click="mobileOpen = false; mapOpen = true;" class="text-left text-on-brand-soft uppercase">Buka Peta Sebaran →</button>
             @auth
-                <a href="{{ route('dashboard') }}" @click="mobileOpen = false" class="mt-2 py-3 bg-secondary text-on-secondary font-label text-label-lg uppercase text-center hover:bg-primary hover:text-on-primary transition-colors">Dashboard</a>
+                @if(auth()->user()->isAdmin())
+                    <a href="{{ route('admin.approvals.index') }}" @click="mobileOpen = false" class="mt-2 py-3 bg-secondary text-on-secondary font-label text-label-lg uppercase text-center hover:bg-primary hover:text-on-primary transition-colors">Panel Admin</a>
+                @endif
             @else
                 <a href="{{ route('login') }}" @click="mobileOpen = false" class="mt-2 py-3 bg-secondary text-on-secondary font-label text-label-lg uppercase text-center hover:bg-primary hover:text-on-primary transition-colors">Masuk</a>
             @endauth

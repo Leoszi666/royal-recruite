@@ -5,7 +5,7 @@
             <div class="flex">
                 <!-- Logo -->
                 <div class="shrink-0 flex items-center">
-                    <a href="{{ route('dashboard') }}">
+                    <a href="{{ route('home') }}">
                         <img src="{{ asset('assets/royal_recruite_logo_svg_transparan.svg') }}" alt="Royal Recruite" class="block h-9 w-auto" />
                     </a>
                 </div>
@@ -13,7 +13,7 @@
                 <!-- Navigation Links -->
                 <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
                     @unless (request()->routeIs('admin.*'))
-                        <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
+                        <x-nav-link :href="route('home').'#iuran'" :active="false">
                             {{ __('Rider Pass') }}
                         </x-nav-link>
                     @endunless
@@ -76,7 +76,7 @@
     <div :class="{'block': open, 'hidden': ! open}" class="hidden sm:hidden">
         <div class="pt-2 pb-3 space-y-1">
             @unless (request()->routeIs('admin.*'))
-                <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
+                <x-responsive-nav-link :href="route('home').'#iuran'" :active="false">
                     {{ __('Rider Pass') }}
                 </x-responsive-nav-link>
             @endunless

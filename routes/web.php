@@ -4,7 +4,6 @@ use App\Http\Controllers\Admin\ApprovalController;
 use App\Http\Controllers\Admin\EventController;
 use App\Http\Controllers\Admin\ForumDispatchController;
 use App\Http\Controllers\Admin\RiderController;
-use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ForumCommentController;
 use App\Http\Controllers\ForumPostController;
 use App\Http\Controllers\HomeController;
@@ -17,10 +16,6 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 
 // Keanggotaan — pengajuan gabung chapter (form ada di balik kartu Rider Pass, publik, anti spam)
 Route::post('/join-request', [JoinRequestController::class, 'store'])->middleware('throttle:join-form')->name('join.store');
-
-Route::get('/dashboard', [DashboardController::class, 'index'])
-    ->middleware(['auth', 'verified'])
-    ->name('dashboard');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     // Rider Pass (aktivasi wajib login dulu — Q4)

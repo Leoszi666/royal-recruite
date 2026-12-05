@@ -49,7 +49,7 @@ class MembershipController extends Controller
         ]);
 
         return redirect()
-            ->route('dashboard')
+            ->to(route('home').'#iuran')
             ->with('status', 'Rider Pass berhasil diaktifkan! Nomor member Anda '.$member->member_code.'.');
     }
 
@@ -73,7 +73,7 @@ class MembershipController extends Controller
         ]);
 
         return redirect()
-            ->route('dashboard')
+            ->to(route('home').'#iuran')
             ->with('status', 'Membership diperpanjang hingga '.$card->expired_at->translatedFormat('d F Y').'.');
     }
 
@@ -82,7 +82,7 @@ class MembershipController extends Controller
         $member = $request->user()->member;
 
         if (! $member) {
-            return redirect()->route('dashboard')->with('error', 'Profil keanggotaan Anda belum dibuat oleh pengurus.');
+            return redirect()->to(route('home').'#iuran')->with('error', 'Profil keanggotaan Anda belum dibuat oleh pengurus.');
         }
 
         return view('membership.edit', ['member' => $member]);

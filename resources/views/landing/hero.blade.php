@@ -48,7 +48,7 @@
 
             <div class="flex flex-wrap gap-gutter-sm mt-gutter-lg">
                 @auth
-                    <a href="{{ route('dashboard') }}" class="px-6 py-3 bg-primary text-on-primary font-label text-label-lg uppercase hover:bg-secondary hover:text-on-secondary transition-colors">Dashboard</a>
+                    <a href="#iuran" class="px-6 py-3 bg-primary text-on-primary font-label text-label-lg uppercase hover:bg-secondary hover:text-on-secondary transition-colors">Rider Pass</a>
                 @else
                     <a href="{{ route('home').'#iuran' }}" class="px-6 py-3 bg-primary text-on-primary font-label text-label-lg uppercase hover:bg-secondary hover:text-on-secondary transition-colors">Gabung Chapter</a>
                 @endauth

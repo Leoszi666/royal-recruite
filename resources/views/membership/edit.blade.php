@@ -53,7 +53,7 @@
                 </form>
             </div>
 
-            <a href="{{ route('dashboard') }}" class="inline-block text-xs font-extrabold uppercase tracking-widest text-gray-500 underline hover:text-[#F96400]">
+            <a href="{{ route('home').'#iuran' }}" class="inline-block text-xs font-extrabold uppercase tracking-widest text-gray-500 underline hover:text-[#F96400]">
                 ← Kembali ke Rider Pass
             </a>
 

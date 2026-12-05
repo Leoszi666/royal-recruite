@@ -419,7 +419,7 @@ class MembershipFlowTest extends TestCase
 
         $raka = User::query()->where('email', 'raka@royalrecruite.id')->firstOrFail();
         $this->actingAs($raka)
-            ->get('/dashboard')
+            ->get('/')
             ->assertOk()
             ->assertSee('RR-BDG-001')
             ->assertSee('Raka Pratama')
