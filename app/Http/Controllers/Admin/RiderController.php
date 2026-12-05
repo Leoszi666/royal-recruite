@@ -21,8 +21,8 @@ class RiderController extends Controller
     }
 
     /**
-     * Q1: akun login dibuat manual oleh admin (approve join request
-     * hanya membuat profil member tanpa akun).
+     * The admin makes login accounts manually. Approval of a join request
+     * makes only a member profile, without an account.
      */
     public function storeAccount(Request $request, Member $member)
     {

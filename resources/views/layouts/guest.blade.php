@@ -7,7 +7,7 @@
 
         <title>{{ config('app.name', 'Royal Recruite') }} — Masuk</title>
 
-        <!-- Fonts (sama dengan layout publik) -->
+        <!-- Fonts (same as the public layout) -->
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@500;600;700&family=Montserrat:wght@700;800&family=Open+Sans:wght@400;600;700&family=Red+Hat+Mono:wght@500;600;700&display=swap" rel="stylesheet">
@@ -16,7 +16,7 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body class="bg-secondary text-on-secondary font-body antialiased">
-        <!-- Floating card di atas foto hero + overlay gelap -->
+        <!-- Floating card over the hero photo and a dark overlay -->
         <div class="relative min-h-screen flex flex-col items-center justify-center overflow-hidden px-gutter-md py-gutter-xl">
             <img src="{{ asset('assets/moto-himalayan-batch1-and-2.jpg') }}" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover" />
             <div class="absolute inset-0 bg-secondary/85" aria-hidden="true"></div>

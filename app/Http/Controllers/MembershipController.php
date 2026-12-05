@@ -27,7 +27,7 @@ class MembershipController extends Controller
 
         $chapter = Chapter::findOrFail($data['chapter_id']);
 
-        // Pindah chapter saat aktivasi menyesuaikan nomor member (RR-{KODE}-{SEQ}).
+        // A chapter change at activation sets a new member code (RR-{CODE}-{SEQ}).
         if ($member->chapter_id !== $chapter->id) {
             $member->chapter_id = $chapter->id;
             $member->member_code = RrCodes::memberCodeForChapter($chapter);
@@ -63,8 +63,8 @@ class MembershipController extends Controller
             return back()->with('error', 'Aktifkan Rider Pass terlebih dahulu.');
         }
 
-        // Perpanjangan menambah 1 tahun dari masa berlaku berjalan;
-        // kartu yang sudah kedaluwarsa dihitung dari hari ini.
+        // Renewal adds one year to the current expiry date.
+        // An expired card starts its new term from today.
         $base = $card->expired_at->isFuture() ? $card->expired_at : now();
 
         $card->update([

@@ -1,7 +1,7 @@
 <?php
 
 return [
-    // Model Royal Enfield untuk select form (join & aktivasi)
+    // Royal Enfield models for the join and activation form selects
     'bike_models' => [
         'Bullet 350',
         'Classic 350',
@@ -14,10 +14,10 @@ return [
         'Shotgun 650',
     ],
 
-    // Batas request per menit (anti spam; PRD §9: rate limit form publik)
+    // Request limits per minute. The rate limiter stops spam on public forms.
     'rate_limits' => [
-        'join_form' => 5,       // pengajuan gabung chapter (publik)
-        'forum_writes' => 20,   // buat/edit/hapus post & komentar
-        'forum_votes' => 60,    // toggle vote
+        'join_form' => 5,       // public join chapter requests
+        'forum_writes' => 20,   // post and comment make, edit, delete
+        'forum_votes' => 60,    // vote toggles
     ],
 ];

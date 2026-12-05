@@ -28,7 +28,7 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-        // Admin langsung diarahkan ke panel admin; member ke halaman utama.
+        // Send the admin to the admin panel. Send a member to the home page.
         $default = $request->user()->isAdmin()
             ? route('admin.approvals.index', absolute: false)
             : route('home', absolute: false);

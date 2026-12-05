@@ -22,7 +22,7 @@
                     </button>
                 </div>
 
-                {{-- Grid kartu job-ticket --}}
+                {{-- Job ticket card grid --}}
                 <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-gutter-lg items-stretch">
                     @forelse ($events as $event)
                         @php
@@ -42,7 +42,7 @@
                             ];
                         @endphp
                         <article class="bg-surface-container-low border border-outline-variant flex flex-col justify-between">
-                            {{-- Header job-ticket --}}
+                            {{-- Job ticket header --}}
                             <div class="bg-secondary text-on-secondary p-gutter-md flex flex-col gap-gutter-xs">
                                 <div class="flex items-center justify-between gap-gutter-sm">
                                     <span class="font-label text-label-sm uppercase text-on-secondary/80">{{ $event->chapter?->name ?? 'Nusantara' }}</span>
@@ -59,7 +59,7 @@
 
                             <div class="ride-dash-stripe w-full"></div>
 
-                            {{-- Body spesifikasi --}}
+                            {{-- Spec body --}}
                             <div class="p-gutter-md flex-1 flex flex-col justify-between gap-gutter-md">
                                 <div class="flex flex-col gap-gutter-sm">
                                     <div class="bg-surface border border-outline-variant p-gutter-sm flex items-start gap-gutter-sm">
@@ -116,7 +116,7 @@
                     @endforelse
                 </div>
 
-                {{-- Modal submit / edit ride --}}
+                {{-- Submit / edit ride modal --}}
                 <div x-show="open" x-cloak class="fixed inset-0 z-50 bg-secondary/80 flex items-start lg:items-center justify-center p-gutter-md overflow-y-auto">
                     <div @click.outside="close()" class="bg-surface border border-outline-variant w-full max-w-xl p-gutter-lg flex flex-col gap-gutter-md my-gutter-xl">
                         <div class="flex items-center justify-between border-b border-outline-variant pb-gutter-sm">

@@ -1,5 +1,5 @@
-{{-- Section Rider Pass: kartu member (partial bersama) di atas latar foto pegunungan. --}}
-{{-- Var: $member (?Member), $card (?MembershipCard), $chapters, $bikeModels --}}
+{{-- Section Rider Pass: the member card partial over a mountain photo. --}}
+{{-- Vars: $member (?Member), $card (?MembershipCard), $chapters, $bikeModels --}}
 <section id="iuran" class="relative overflow-hidden py-section scroll-mt-20">
     <img src="{{ asset('assets/himalayan.jpg') }}" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover" />
     <div class="absolute inset-0 bg-secondary/80"></div>

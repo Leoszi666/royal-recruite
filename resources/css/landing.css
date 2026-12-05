@@ -1,9 +1,9 @@
 /* =====================================================================
-   Royal Recruite — landing & komponen bersama (port dari ui-html/dashboard.html)
+   Royal Recruite — landing and shared components (port from ui-html/dashboard.html)
    ===================================================================== */
 
-/* Token spacing — dipakai sebagai CSS var (var(--gutter-*));
-   utilitas Tailwind px-gutter-* bersumber dari tailwind.config.js */
+/* Spacing tokens. Use them as CSS vars (var(--gutter-*)).
+   The Tailwind px-gutter-* utilities come from tailwind.config.js */
 :root {
     --gutter-xs: 4px;
     --gutter-sm: 8px;
@@ -53,8 +53,8 @@
 }
 
 /* =====================================================================
-   RIDER PASS CARD (kartu member + flip form aktivasi/perpanjang,
-   dipakai di dashboard dan landing — skala dasar 720x412)
+   RIDER PASS CARD (member card with flip form for activation and
+   renewal, used on dashboard and landing — base scale 720x412)
    ===================================================================== */
 .rp-flip-stage { perspective: 1600px; }
 
@@ -68,8 +68,8 @@
     transform: rotateY(180deg);
 }
 
-/* Dua sisi bertumpuk: sisi belakang prat rotasi 180°, keduanya
-   menyembunyikan backface agar animasi flip 3D berjalan. */
+/* Two stacked faces. The back face starts with a 180° rotation.
+   Both faces hide their backface for the 3D flip animation. */
 .rp-card-stage,
 .rp-flip-face-back {
     backface-visibility: hidden;
@@ -88,7 +88,7 @@
 
 .rp-flip-inner:not(.show-back) .rp-flip-face-back { pointer-events: none; }
 
-/* Animasi refresh: kartu berputar penuh sekali setelah kelola kartu berhasil. */
+/* Refresh animation. The card makes one full spin after a card update. */
 @keyframes rpFlipRefresh {
     from { transform: rotateY(0deg); }
     to { transform: rotateY(360deg); }
@@ -423,7 +423,7 @@
     justify-content: center;
 }
 
-/* Form sisi belakang kartu — diskalakan dengan benang kisi 720x412. */
+/* Back face card form — scaled to the 720x412 base grid. */
 .rp-form-stage {
     position: relative;
     width: 100%;
@@ -737,7 +737,7 @@
     flex-shrink: 0;
 }
 
-/* Mobile: proporsi lebih rapat + judul next ride boleh 2 baris */
+/* Mobile: tighter proportions. The next ride title can use 2 lines. */
 @media (max-width: 639px) {
     .stat-cell {
         padding: 12px 10px;
@@ -784,10 +784,11 @@
     }
 }
 
-/* ===== Kegiatan & Perjalanan: slider + flip ticket card ===== */
-/* Viewport tanpa transform yang meng-clip; track (.event-grid) di dalamnya
-   yang di-translate. Kalau clip ada di elemen yang sama dengan transform,
-   kartu di luar box ikut terpotong di layer render → blank saat di-slide. */
+/* ===== Rides & events: slider + flip ticket card ===== */
+/* The viewport has no clipping transform. The track (.event-grid)
+   inside it gets the translate. If the clip sits on the element with
+   the transform, cards outside the box clip in the render layer and
+   show blank during the slide. */
 .event-viewport {
     overflow: hidden;
 }
@@ -808,9 +809,9 @@
 }
 
 @media (max-width: 639px) {
-    /* Mobile: slider horizontal tetap jalan — 1 kartu FULL-WIDTH per
-       slide (tanpa peek), jadi tidak ada kartu yang terpotong di tepi.
-       Navigasi: swipe, tombol < >, dan dots posisi. */
+    /* Mobile: the horizontal slider stays on. One full-width card per
+       slide (no peek), so no card cuts at the edge.
+       Navigation: swipe, < > buttons, and position dots. */
     .event-grid {
         grid-auto-columns: 100%;
     }
@@ -849,7 +850,7 @@
     cursor: default;
 }
 
-/* Indikator posisi slider (tampil di bawah lg) */
+/* Slider position dots (show below lg) */
 .event-dots {
     display: flex;
     justify-content: center;
@@ -930,9 +931,9 @@
     background: linear-gradient(135deg, rgba(255, 255, 255, 0.06) 0%, rgba(22, 22, 22, 0.35) 100%);
 }
 
-/* Sisi depan in-flow menentukan tinggi kartu (grid stretch menyamakan
-   se-row); sisi belakang tetap absolute menutupi seluruh kartu.
-   Tanpa ini deskripsi panjang terpotong karena kartu berikang 500px. */
+/* The front face stays in flow and sets the card height (the grid
+   stretch equalizes the row). The back face stays absolute and covers
+   the full card. Without this, long content cuts at a 500px card. */
 .flip-card-front {
     position: relative;
     inset: auto;
@@ -1076,7 +1077,7 @@
     opacity: 0.75;
 }
 
-/* Mobile: rapatkan spacing kartu tiket */
+/* Mobile: tighter ticket card spacing */
 @media (max-width: 639px) {
     .dashed-divider {
         margin: 12px 0;
@@ -1124,7 +1125,7 @@
     background-color: #FFFFFF;
 }
 
-/* Line clamp (kompatibel Tailwind < 3.3) */
+/* Line clamp (compatible with Tailwind < 3.3) */
 .line-clamp-2 {
     display: -webkit-box;
     -webkit-line-clamp: 2;
@@ -1133,8 +1134,8 @@
 }
 
 /* =====================================================================
-   MENU KELOLA — lingkaran yang muncul dari balik kartu ke sampingnya
-   (Kelola Kartu / Kelola Profil), memicu popup tengah layar
+   MANAGE MENU — circles that slide out from behind the card to its
+   side (manage card / manage profile), they open the center popup
    ===================================================================== */
 .rp-orb-layer {
     position: absolute;
@@ -1143,8 +1144,8 @@
 }
 
 .rp-orb {
-    /* Jarak dari tengah kartu: menempel di tepi kartu (mobile),
-       terapung di luar kartu (desktop) */
+    /* Distance from the card center: stuck to the card edge (mobile),
+       floating outside the card (desktop) */
     --rp-shift: calc(min(720px, 100vw - 48px) / 2 - 46px);
     pointer-events: auto;
     position: absolute;

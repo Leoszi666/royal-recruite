@@ -23,7 +23,7 @@
             <x-input-error :messages="$errors->get('password')" class="mt-2" />
         </div>
 
-        <!-- Remember me + lupa password -->
+        <!-- Remember me and forgot password -->
         <div class="flex items-center justify-between gap-gutter-sm">
             <label for="remember_me" class="inline-flex items-center gap-gutter-xs text-body-md text-on-surface-variant cursor-pointer">
                 <input id="remember_me" type="checkbox" class="accent-primary" name="remember">

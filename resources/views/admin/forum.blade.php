@@ -20,12 +20,12 @@
                     </button>
                 </div>
 
-                {{-- Papan moderasi forum --}}
+                {{-- Forum moderation board --}}
                 <div class="flex flex-col gap-gutter-md">
                     @forelse ($posts as $post)
                         <article x-data="{ replyOpen: false }"
                                  class="bg-surface-container-low border {{ $post->is_flagged ? 'border-error' : 'border-outline-variant' }} flex flex-col">
-                            {{-- Bar header dispatch --}}
+                            {{-- Dispatch header bar --}}
                             <div class="{{ $post->is_flagged ? 'bg-error text-on-error' : ($post->is_pinned ? 'bg-secondary text-on-secondary' : 'bg-surface-container text-gray-900') }} px-gutter-md py-gutter-sm flex flex-wrap items-center justify-between gap-gutter-sm border-b border-outline-variant">
                                 <div class="flex flex-wrap items-center gap-gutter-sm">
                                     @if ($post->is_pinned)
@@ -61,7 +61,7 @@
                                     </div>
                                 @endif
 
-                                {{-- Form jawaban resmi (inline) --}}
+                                {{-- Official reply form (inline) --}}
                                 <div x-show="replyOpen" x-cloak class="pt-gutter-sm border-t border-outline-variant flex flex-col sm:flex-row gap-gutter-sm">
                                     <form method="POST" action="{{ route('admin.forum.reply', $post) }}" class="flex flex-col sm:flex-row flex-1 gap-gutter-sm">
                                         @csrf
@@ -73,7 +73,7 @@
                                     </form>
                                 </div>
 
-                                {{-- Bar aksi moderasi --}}
+                                {{-- Moderation action bar --}}
                                 <div class="pt-gutter-sm border-t border-outline-variant flex flex-wrap items-center gap-gutter-sm">
                                     <form method="POST" action="{{ route('admin.forum.pin', $post) }}">
                                         @csrf
@@ -116,7 +116,7 @@
                     @endforelse
                 </div>
 
-                {{-- Modal buat pengumuman resmi --}}
+                {{-- Official announcement modal --}}
                 <div x-show="announcementOpen" x-cloak class="fixed inset-0 z-50 bg-secondary/80 flex items-start lg:items-center justify-center p-gutter-md overflow-y-auto">
                     <div @click.outside="announcementOpen = false" class="bg-surface border border-outline-variant w-full max-w-lg p-gutter-lg flex flex-col gap-gutter-md my-gutter-xl">
                         <div class="flex items-center justify-between border-b border-outline-variant pb-gutter-sm">

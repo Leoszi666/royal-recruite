@@ -1,9 +1,9 @@
-{{-- Banner notifikasi flash: sukses auto-dismiss, error tetap sampai ditutup. --}}
+{{-- Flash banner. A success message auto dismisses. An error stays until the user closes it. --}}
 @props([
     'message' => null,
     'type' => 'status',   // 'status' | 'error'
-    'palette' => 'panel', // 'panel' (dashboard/admin) | 'landing' (token desain publik)
-    'autoDismiss' => 0,   // milidetik; 0 = tanpa timer
+    'palette' => 'panel', // 'panel' (dashboard/admin) | 'landing' (public design tokens)
+    'autoDismiss' => 0,   // milliseconds. 0 means no timer.
 ])
 
 @php

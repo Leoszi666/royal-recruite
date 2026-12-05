@@ -1,5 +1,5 @@
-{{-- Section Rides & upcoming events: latar foto konvoi gelap, slider horizontal --}}
-{{-- (maks 3 kartu terlihat), kartu flip ticket dengan preview lokasi Google Maps. --}}
+{{-- Section Rides & upcoming events. Dark convoy photo, horizontal slider --}}
+{{-- with max three cards in view. Flip ticket cards show a Google Maps preview. --}}
 {{-- Var: $events (Collection<Event>) --}}
 <section
     id="kegiatan"
@@ -94,7 +94,7 @@
                         :class="{ 'is-flipped': flipped }"
                     >
                         <div class="flip-card-inner">
-                            {{-- Sisi depan: tiket acara --}}
+                            {{-- Front face: event ticket --}}
                             <div class="flip-card-front">
                                 <div class="card-border-frame">
                                     <div class="card-header">
@@ -136,7 +136,7 @@
                                 </div>
                             </div>
 
-                            {{-- Sisi belakang: preview lokasi --}}
+                            {{-- Back face: location preview --}}
                             <div class="flip-card-back">
                                 <div class="card-border-frame">
                                     <div class="card-header" style="margin-bottom: 12px;">
@@ -170,7 +170,7 @@
                 </div>
             </div>
 
-            {{-- Indikator posisi slider: jumlah titik = jumlah posisi slide --}}
+            {{-- Slider dots. One dot per slide position. --}}
             <div class="event-dots lg:hidden" x-show="count > perView" aria-label="Posisi kartu">
                 <template x-for="dot in count - perView + 1" :key="dot">
                     <button

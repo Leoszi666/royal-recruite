@@ -24,14 +24,4 @@ class Chapter extends Model
     {
         return $this->hasMany(Member::class);
     }
-
-    public function events(): HasMany
-    {
-        return $this->hasMany(Event::class);
-    }
-
-    public function joinRequests(): HasMany
-    {
-        return $this->hasMany(JoinRequest::class);
-    }
 }

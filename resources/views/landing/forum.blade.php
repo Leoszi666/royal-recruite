@@ -1,5 +1,5 @@
-{{-- Section Rider Forum: feed publik + CRUD penuh untuk member (F4). --}}
-{{-- Var: $forumPosts (array post + komentar bersarang untuk Alpine) --}}
+{{-- Section Rider Forum: public feed and full CRUD for members. --}}
+{{-- Var: $forumPosts (array of posts with nested comments for Alpine) --}}
 <section id="faq" class="py-section bg-surface-container-low border-y border-outline-variant scroll-mt-20" x-data="forumSection()">
     <div class="max-w-5xl mx-auto px-gutter-md lg:px-gutter-xl">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-gutter-md mb-gutter-lg">
@@ -171,7 +171,7 @@
                         </div>
                     </div>
 
-                    {{-- Panel komentar (expand per post) --}}
+                    {{-- Comment panel (expands per post) --}}
                     <div x-show="expanded[post.id]" x-cloak class="border-t border-outline-variant bg-surface-container-low p-gutter-md flex flex-col gap-gutter-sm">
                         @auth
                         <template x-for="comment in post.comments" :key="comment.id">
@@ -189,7 +189,7 @@
 
                                     <p class="font-body text-body-md text-on-surface leading-relaxed pl-8" x-show="editingCommentId !== comment.id" x-text="comment.body"></p>
 
-                                    {{-- Edit komentar inline --}}
+                                    {{-- Inline comment edit --}}
                                     <form
                                         x-show="editingCommentId === comment.id"
                                         x-cloak
@@ -244,7 +244,7 @@
                                         </template>
                                     </div>
 
-                                    {{-- Form balas komentar --}}
+                                    {{-- Reply form --}}
                                     @auth
                                         <form
                                             x-show="replyToId === comment.id"
@@ -272,7 +272,7 @@
                                         </form>
                                     @endauth
 
-                                    {{-- Balasan (satu tingkat) --}}
+                                    {{-- Replies (one level) --}}
                                     <template x-for="reply in comment.replies" :key="reply.id">
                                         <div class="pl-8 border-l-2 border-outline-variant ml-4 flex flex-col gap-2 py-1">
                                             <div class="flex items-center gap-2 min-w-0">
@@ -340,7 +340,7 @@
                         </a>
                         @endauth
 
-                        {{-- Input komentar baru --}}
+                        {{-- New comment input --}}
                         @auth
                             <form :action="'/forum/' + post.id + '/comments'" method="post" @submit="remember(post.id)" class="flex items-center gap-2 mt-1">
                                 @csrf
@@ -383,7 +383,7 @@
         </div>
     </div>
 
-    {{-- Modal: Buat Postingan Forum Baru --}}
+    {{-- Modal: new forum post --}}
     <div x-cloak x-show="showNew" class="fixed inset-0 z-50 flex items-center justify-center p-gutter-md" @keydown.escape.window="showNew = false" role="dialog" aria-modal="true" aria-labelledby="forum-new-title">
         <div class="absolute inset-0 bg-secondary/45" @click="showNew = false" aria-hidden="true"></div>
         <div class="relative bg-surface border border-outline-variant w-full max-w-lg max-h-[90vh] overflow-y-auto animate-fade-up">
@@ -448,7 +448,7 @@
         </div>
     </div>
 
-    {{-- Modal: Edit Postingan Forum --}}
+    {{-- Modal: edit forum post --}}
     <div x-cloak x-show="editingId !== null" class="fixed inset-0 z-50 flex items-center justify-center p-gutter-md" @keydown.escape.window="cancelEdit()" role="dialog" aria-modal="true" aria-labelledby="forum-edit-title">
         <div class="absolute inset-0 bg-secondary/45" @click="cancelEdit()" aria-hidden="true"></div>
         <div class="relative bg-surface border border-outline-variant w-full max-w-lg max-h-[90vh] overflow-y-auto animate-fade-up">
@@ -533,7 +533,7 @@
             expanded: {},
 
             init() {
-                // Buka kembali panel komentar post yang baru dituji/dikomentari (setelah redirect).
+                // Reopen the comment panel of the post with a new vote or comment (after redirect).
                 try {
                     JSON.parse(sessionStorage.getItem('rr-forum-open') || '[]')
                         .forEach((id) => { this.expanded[id] = true; });
@@ -622,7 +622,7 @@
                     post.upvotes = data.upvotes;
                     post.myVote = data.myVote;
                 } catch (e) {
-                    // Biarkan state tetap; user bisa mencoba lagi.
+                    // Keep the state. The user can try again.
                 }
             },
         };

@@ -59,11 +59,11 @@ class ForumPostController extends Controller
     }
 
     /**
-     * Toggle upvote/downvote. Kolom cache `upvotes` menjadi penghitung live:
-     * tanpa vote = buat baris (+value), vote sama = hapus (-value),
-     * berpindah arah = update (+2x value).
-     * Dibungkus transaksi + lockForUpdate agar vote bersamaan tidak saling
-     * menimpa hitungan.
+     * Toggle an upvote or a downvote. The upvotes column is a live counter.
+     * No vote: make a row and add the value. Same vote: delete the row and
+     * subtract the value. Direction change: update the row and add double
+     * the value. A transaction with lockForUpdate stops lost updates when
+     * users vote at the same time.
      */
     public function vote(Request $request, ForumPost $post)
     {

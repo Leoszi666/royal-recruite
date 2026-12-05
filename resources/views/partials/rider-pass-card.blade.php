@@ -1,7 +1,7 @@
-{{-- Nilai kontekstual: --}}
-{{-- $member  : ?App\Models\Member  (profil member milik user yang login) --}}
-{{-- $card    : ?App\Models\MembershipCard (kartu terbaru milik member) --}}
-{{-- $chapters: Collection<Chapter> (chapter aktif, untuk form aktivasi) --}}
+{{-- Context values: --}}
+{{-- $member  : ?App\Models\Member  (the member profile of the signed in user) --}}
+{{-- $card    : ?App\Models\MembershipCard (the latest card of the member) --}}
+{{-- $chapters: Collection<Chapter> (active chapters for the activation form) --}}
 {{-- $bikeModels: array<string> (config royalrecruite.bike_models) --}}
 
 @php
@@ -26,7 +26,7 @@
     <div class="relative">
         <div class="rp-flip-stage w-full">
             <div id="rp-flip-inner" class="rp-flip-inner">
-        <!-- Sisi depan: kartu member -->
+        <!-- Front face: member card -->
         <div class="rp-card-stage">
             <div class="rp-id-card">
                 <header class="rp-id-card-header">
@@ -138,10 +138,10 @@
             </div>
         </div>
 
-        <!-- Sisi belakang: aktivasi / perpanjang / menunggu / gabung chapter -->
+        <!-- Back face: activation, renewal, wait state, or join form -->
         <div class="rp-flip-face-back">
             @if (! $hasUser)
-                {{-- Tamu: form pengajuan Gabung Chapter (pindah dari halaman /gabung) --}}
+                {{-- Guest: join chapter request form. It moved from the /gabung page. --}}
                 <div class="rp-form-stage">
                     <form method="POST" action="{{ route('join.store') }}" enctype="multipart/form-data" class="rp-form-card">
                         @csrf
@@ -199,7 +199,7 @@
                     </form>
                 </div>
             @elseif(! $hasMember)
-                {{-- Belum terhubung ke profil member: admin belum menyetujui / membuat profil --}}
+                {{-- No member profile yet. The admin did not approve or make the profile. --}}
                 <div class="rp-form-stage">
                     <div class="rp-form-card">
                         <div class="form-head">
@@ -264,7 +264,7 @@
     </div>
 
         @if ($hasUser && $hasCard)
-            <!-- Menu lingkaran yang muncul dari balik kartu ke sampingnya -->
+            <!-- Circle menu. The orbs slide out from behind the card. -->
             <div class="rp-orb-layer" :class="manageOpen ? 'rp-orb-open' : ''">
                 <button type="button" class="rp-orb rp-orb-left" @click="panel = 'kartu'; manageOpen = false">
                     <span class="material-symbols-outlined" aria-hidden="true">badge</span>
@@ -279,7 +279,7 @@
     </div>
 </div>
 
-<!-- Tombol aksi flip -->
+<!-- Flip action buttons -->
 <div class="mt-6 w-full flex flex-col items-center gap-2">
     @if (! $hasUser)
         <button id="rp-action-btn" type="button" onclick="toggleRiderPass()" class="w-full px-6 py-3 bg-[#161616] text-white font-bold uppercase tracking-widest hover:bg-[#F96400] transition-colors">
@@ -296,13 +296,13 @@
     @endif
 </div>
 
-<!-- Popup kelola (tengah layar) -->
+<!-- Manage popup (screen center) -->
 <div x-cloak x-show="panel" class="fixed inset-0 z-50 flex items-center justify-center p-4">
     <div x-show="panel" x-transition.opacity @click="panel = null" class="absolute inset-0 bg-[#0d0e10]/70" aria-hidden="true"></div>
 
     <div x-show="panel" x-transition class="relative w-full max-w-md max-h-[85vh] overflow-y-auto bg-white border border-gray-200 shadow-xl">
         @if ($hasUser && $hasCard)
-            <!-- Panel: Kelola Kartu -->
+            <!-- Panel: manage card -->
             <div x-show="panel === 'kartu'">
                 <div class="flex items-center justify-between px-6 py-4 bg-[#0d0e10] border-b-[3px] border-[#d93b1f]">
                     <h4 class="font-['Barlow_Condensed',sans-serif] font-extrabold uppercase tracking-wider text-white text-lg">Kelola Kartu</h4>
@@ -360,7 +360,7 @@
                 </div>
             </div>
 
-            <!-- Panel: Kelola Profil -->
+            <!-- Panel: manage profile -->
             <div x-show="panel === 'profil'">
                 <div class="flex items-center justify-between px-6 py-4 bg-[#0d0e10] border-b-[3px] border-[#d93b1f]">
                     <h4 class="font-['Barlow_Condensed',sans-serif] font-extrabold uppercase tracking-wider text-white text-lg">Kelola Profil</h4>

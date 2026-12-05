@@ -79,7 +79,7 @@ class ForumTest extends TestCase
     {
         $this->seed();
         $raka = User::query()->where('email', 'raka@royalrecruite.id')->firstOrFail();
-        $post = $this->post1(); // post milik Raka
+        $post = $this->post1(); // post owned by Raka
 
         $response = $this->actingAs($raka)->patch('/forum/'.$post->id, [
             'category' => 'teknis',
@@ -98,7 +98,7 @@ class ForumTest extends TestCase
     {
         $this->seed();
         $bima = User::query()->where('email', 'bima@royalrecruite.id')->firstOrFail();
-        $post = $this->post1(); // milik Raka
+        $post = $this->post1(); // owned by Raka
 
         $response = $this->actingAs($bima)->patch('/forum/'.$post->id, [
             'category' => 'teknis',
@@ -114,7 +114,7 @@ class ForumTest extends TestCase
     {
         $this->seed();
         $admin = User::query()->where('email', 'admin@royalrecruite.id')->firstOrFail();
-        $post = $this->post1(); // milik Raka
+        $post = $this->post1(); // owned by Raka
 
         $response = $this->actingAs($admin)->delete('/forum/'.$post->id);
 
@@ -174,16 +174,16 @@ class ForumTest extends TestCase
     {
         $this->seed();
         $raka = User::query()->where('email', 'raka@royalrecruite.id')->firstOrFail();
-        $post = $this->post1(); // baseline upvotes 18, Raka belum vote post ini
+        $post = $this->post1(); // baseline upvotes 18. Raka made no vote on this post.
         $this->assertSame(18, (int) $post->upvotes);
 
-        // Upvote pertama: 18 -> 19
+        // First upvote: 18 -> 19
         $this->actingAs($raka)
             ->postJson('/forum/'.$post->id.'/vote', ['value' => 1])
             ->assertOk()
             ->assertJson(['upvotes' => 19, 'myVote' => 1]);
 
-        // Toggle mati: 19 -> 18
+        // Toggle off: 19 -> 18
         $this->actingAs($raka)
             ->postJson('/forum/'.$post->id.'/vote', ['value' => 1])
             ->assertOk()

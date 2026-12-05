@@ -35,8 +35,7 @@ class ApprovalController extends Controller
         $member = DB::transaction(function () use ($joinRequest) {
             $user = $joinRequest->user;
 
-            // Akun dibuat sejak submit pengajuan (pending);
-            // approval langsung mengaktifkannya.
+            // The join form made the account as pending. Approval activates it.
             if ($user !== null && $user->approved_at === null) {
                 $user->update(['approved_at' => now()]);
             }
@@ -84,8 +83,8 @@ class ApprovalController extends Controller
                 'note' => $validated['note'] ?? null,
             ]);
 
-            // Penolakan menghapus akun pending yang dibuat saat submit;
-            // akun lama (sudah aktif) dan pengurus tetap dipertahankan.
+            // Rejection deletes the pending account from the submit step.
+            // Approved accounts and admin accounts stay.
             $user = $joinRequest->user;
             if ($user !== null
                 && $user->approved_at === null

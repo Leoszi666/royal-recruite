@@ -51,7 +51,7 @@ class MembershipFlowTest extends TestCase
             'status' => JoinRequest::STATUS_PENDING,
         ]);
 
-        // Registrasi akun = pengajuan keanggotaan: akun dibuat pending.
+        // Account registration is a membership request. The account starts as pending.
         $user = User::query()->where('email', 'andi@contoh.id')->firstOrFail();
         $this->assertNull($user->approved_at);
         $this->assertSame(User::ROLE_MEMBER, $user->role);

@@ -15,7 +15,6 @@ class DatabaseSeeder extends Seeder
             HeroSlideSeeder::class,
             AnnouncementSeeder::class,
             ForumSeeder::class,
-            SiteSettingSeeder::class,
         ]);
     }
 }

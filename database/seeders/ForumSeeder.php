@@ -16,7 +16,7 @@ class ForumSeeder extends Seeder
         $users = User::query()->where('role', User::ROLE_MEMBER)->get()->keyBy(fn (User $u) => str($u->name)->before(' ')->lower()->toString());
         $chapters = Chapter::query()->get()->keyBy('name');
 
-        // faq-1 — Teknis (solved)
+        // faq-1 — Technical category. Solved.
         $post1 = ForumPost::create([
             'user_id' => $users['raka']->id,
             'chapter_id' => $chapters['Bandung']->id,
@@ -31,7 +31,7 @@ class ForumSeeder extends Seeder
         $comment1 = $this->comment($post1, $users['bima'], 'Setuju, saya pribadi ganti tiap 3.500 km kalau sering kena macet dalam kota. Filter oli sekalian ganti tiap 2x ganti oli.', 14);
         $this->comment($post1, $users['aditya'], 'Jangan lupa cek gasket baut tap oli juga ya om, biasanya mulai getas di km 15.000.', 6, $comment1);
 
-        // faq-2 — Keanggotaan (solved + official reply)
+        // faq-2 — Membership category. Solved with an official reply.
         $post2 = ForumPost::create([
             'user_id' => $users['dimas']->id,
             'chapter_id' => $chapters['Jakarta']->id,
@@ -46,7 +46,7 @@ class ForumSeeder extends Seeder
 
         $this->comment($post2, $users['nadia'], 'Kalau domisili masih pindah-pindah antara Jakarta dan Bandung, bisa gabung salah satu dulu lalu tetap ikut Sunmori lintas chapter.', 5);
 
-        // faq-3 — Touring (belum solved)
+        // faq-3 — Touring category. Not solved.
         $post3 = ForumPost::create([
             'user_id' => $users['putu']->id,
             'chapter_id' => $chapters['Bali']->id,
@@ -60,7 +60,7 @@ class ForumSeeder extends Seeder
 
         $this->comment($post3, $users['bagas'], 'Minggu lalu lewat Pacitan–Gunungkidul pakai 80/20 aman banget, apalagi pas masuk tikungan basah sore hari.', 9);
 
-        // faq-4 — Touring (solved)
+        // faq-4 — Touring category. Solved.
         ForumPost::create([
             'user_id' => $users['gede']->id,
             'chapter_id' => $chapters['Bali']->id,
@@ -72,7 +72,7 @@ class ForumSeeder extends Seeder
             'views' => 176,
         ]);
 
-        // Beberapa baris vote contoh (skor tampil memakai kolom cache upvotes)
+        // Sample vote rows. The score shows through the upvotes cache column.
         Vote::create(['user_id' => $users['bima']->id, 'votable_id' => $post1->id, 'votable_type' => 'post', 'value' => 1]);
         Vote::create(['user_id' => $users['dimas']->id, 'votable_id' => $post1->id, 'votable_type' => 'post', 'value' => 1]);
         Vote::create(['user_id' => $users['raka']->id, 'votable_id' => $post3->id, 'votable_type' => 'post', 'value' => 1]);

@@ -19,7 +19,7 @@
 <body class="bg-surface text-on-surface font-body antialiased overflow-x-hidden" x-data="{ mobileOpen: false, notifOpen: false, mapOpen: false, selected: 'Bandung' }">
     <div class="min-h-screen flex flex-col">
 
-        <!-- Navbar: link kiri, emblem tengah, aksi kanan -->
+        <!-- Navbar: links left, emblem center, actions right -->
         <header class="bg-surface border-b border-outline-variant">
             <div class="relative max-w-7xl mx-auto px-gutter-md lg:px-gutter-xl h-20 flex items-center justify-between">
                 <nav class="hidden lg:flex items-center gap-gutter-lg font-label text-label-sm uppercase text-on-surface-variant">
@@ -133,7 +133,7 @@
         </nav>
     </aside>
 
-    <!-- Drawer Kabar Komunitas -->
+    <!-- Community news drawer -->
     <div x-show="notifOpen" x-cloak @click="notifOpen = false" class="fixed inset-0 z-40 bg-secondary/45" aria-hidden="true"></div>
     <aside x-cloak :class="notifOpen ? '' : 'translate-x-full'" class="fixed top-0 right-0 z-50 h-full w-80 max-w-full bg-surface border-l border-outline-variant transition-transform duration-surface-enter flex flex-col" aria-label="Kabar Komunitas">
         <div class="flex items-center justify-between p-gutter-md border-b border-outline-variant">

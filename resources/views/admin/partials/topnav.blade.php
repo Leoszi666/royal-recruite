@@ -1,4 +1,4 @@
-{{-- Bar admin tunggal: logo + tab section + menu user --}}
+{{-- Single admin bar: logo, section tabs, user menu --}}
 @php
     $adminNav = [
         ['route' => 'admin.approvals.index', 'label' => 'Approvals', 'match' => 'admin.approvals*'],

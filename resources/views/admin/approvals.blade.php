@@ -8,7 +8,7 @@
             <x-flash :message="session('error')" type="error" />
 
 
-            {{-- Antrian pending --}}
+            {{-- Pending queue --}}
             <div class="bg-surface border border-gray-200">
                 <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
                     <h3 class="font-bold uppercase tracking-widest text-sm text-gray-900">Antrian Pending</h3>
@@ -55,7 +55,7 @@
                 @endif
             </div>
 
-            {{-- Riwayat keputusan --}}
+            {{-- Decision history --}}
             <div class="bg-surface border border-gray-200">
                 <div class="px-6 py-4 border-b border-gray-200">
                     <h3 class="font-bold uppercase tracking-widest text-sm text-gray-900">Riwayat Keputusan</h3>

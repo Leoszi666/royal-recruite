@@ -34,7 +34,7 @@ class ProfileController extends Controller
 
         $request->user()->save();
 
-        // Kartu member membaca nama & telepon dari profil member — sinkronkan.
+        // The member card reads the name and phone from the member profile. Keep both in sync.
         if ($member = $request->user()->member) {
             $member->fill([
                 'name' => $request->user()->name,

@@ -53,14 +53,4 @@ class Member extends Model
     {
         return $this->hasMany(MembershipCard::class);
     }
-
-    public function activeCard(): ?MembershipCard
-    {
-        return $this->cards()->where('status', 'active')->first();
-    }
-
-    public function jabatanLabel(): string
-    {
-        return self::JABATAN_LABELS[$this->jabatan] ?? 'Member';
-    }
 }

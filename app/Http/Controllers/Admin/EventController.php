@@ -10,7 +10,8 @@ use Illuminate\Http\Request;
 class EventController extends Controller
 {
     /**
-     * Aset foto kartu ride yang tersedia di public/assets (dipilih admin, bukan upload).
+     * Ride card photo files in public/assets. The admin selects one file.
+     * There is no upload.
      */
     private const IMAGE_OPTIONS = [
         'assets/classic-chrome-d.jpg' => 'Classic Chrome — studio',

@@ -8,8 +8,8 @@ return new class extends Migration
 {
     public function up(): void
     {
-        // Akun dibuat saat submit Gabung Chapter (pending) dan aktif otomatis
-        // saat admin menyetujui pengajuan (approve = approved_at terisi).
+        // The system makes the account at join submission. The account is pending.
+        // Admin approval activates it. An approval fills approved_at.
         Schema::table('users', function (Blueprint $table) {
             $table->timestamp('approved_at')->nullable()->after('email_verified_at');
         });

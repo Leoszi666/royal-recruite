@@ -14,11 +14,11 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
-// Keanggotaan — pengajuan gabung chapter (form ada di balik kartu Rider Pass, publik, anti spam)
+// Membership — join chapter request. The form sits behind the Rider Pass card. The route is public and rate limited.
 Route::post('/join-request', [JoinRequestController::class, 'store'])->middleware('throttle:join-form')->name('join.store');
 
 Route::middleware(['auth', 'verified'])->group(function () {
-    // Rider Pass (aktivasi wajib login dulu — Q4)
+    // Rider Pass — activation needs a signed in account.
     Route::post('/rider-pass/activate', [MembershipController::class, 'activate'])->name('membership.activate');
     Route::post('/dashboard/membership/renew', [MembershipController::class, 'renew'])->name('membership.renew');
     Route::post('/dashboard/membership/photo', [MembershipController::class, 'updatePhoto'])->name('membership.photo');
@@ -28,7 +28,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
-    // Forum — feed dibaca publik di landing, CRUD untuk member (owner/admin via policy)
+    // Forum — everyone reads the feed on the landing page. Owner or admin policy permits the changes.
     Route::post('/forum', [ForumPostController::class, 'store'])->middleware('throttle:forum-writes')->name('forum.store');
     Route::patch('/forum/{post}', [ForumPostController::class, 'update'])->middleware('throttle:forum-writes')->name('forum.update');
     Route::delete('/forum/{post}', [ForumPostController::class, 'destroy'])->middleware('throttle:forum-writes')->name('forum.destroy');

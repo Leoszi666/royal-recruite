@@ -28,9 +28,8 @@ class HomeController extends Controller
             ->orderBy('name')
             ->get();
 
-        // Semua ride terpublikasi ikut tampil di slider: agenda mendatang
-        // di depan (urut tanggal), ride yang sudah lewat menyusul di belakang
-        // (terbaru dulu) agar tidak ada data yang hilang dari view.
+        // The slider shows all published rides. Upcoming rides come first
+        // in date order. Past rides follow, newest first. No ride is omitted.
         $today = now()->toDateString();
 
         $allEvents = Event::query()
@@ -65,7 +64,7 @@ class HomeController extends Controller
             ->orderByDesc('upvotes')
             ->get();
 
-        // Vote milik user pada tiap post (untuk state panah up/down).
+        // Get the user votes for each post. This sets the up and down arrow state.
         $myVotesByPostId = collect();
         if ($user) {
             $myVotesByPostId = Vote::query()
@@ -89,7 +88,7 @@ class HomeController extends Controller
             'body' => $post->body,
             'canManage' => $user !== null && ($user->isAdmin() || $post->user_id === $user->id),
             'myVote' => $myVotesByPostId->has($post->id) ? (int) $myVotesByPostId->get($post->id) : null,
-            // Komentar hanya disematkan ke payload untuk user yang sudah login.
+            // Attach comments to the payload only for logged-in users.
             'comments' => $user !== null ? $this->commentTree($post, $user) : [],
         ]);
 
@@ -107,7 +106,7 @@ class HomeController extends Controller
     }
 
     /**
-     * Komentar top-level + balasan satu tingkat, siap render via Alpine.
+     * Build top-level comments with one reply level. Alpine renders this data.
      */
     private function commentTree(ForumPost $post, ?User $user): array
     {
@@ -137,7 +136,8 @@ class HomeController extends Controller
     }
 
     /**
-     * Cadangan hero bila tabel hero_slides kosong (mis. setelah refresh seeder parsial).
+     * Fallback hero slides. The system uses this list when the hero_slides
+     * table has no data.
      */
     private function fallbackHeroSlides()
     {

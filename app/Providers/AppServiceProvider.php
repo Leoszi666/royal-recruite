@@ -32,7 +32,8 @@ class AppServiceProvider extends ServiceProvider
             'comment' => ForumComment::class,
         ]);
 
-        // Anti spam — batas dibaca saat request agar bisa dioverride di test via config.
+        // Anti-spam limits. The system reads each limit at request time.
+        // Tests can override a limit through the config.
         RateLimiter::for('join-form', fn (Request $request) => Limit::perMinute((int) config('royalrecruite.rate_limits.join_form', 5))->by($request->user()?->id ?: $request->ip()));
 
         RateLimiter::for('forum-writes', fn (Request $request) => Limit::perMinute((int) config('royalrecruite.rate_limits.forum_writes', 20))->by($request->user()?->id ?: $request->ip()));

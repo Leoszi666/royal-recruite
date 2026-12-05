@@ -1,5 +1,5 @@
-{{-- Section Chapters & Riders: filter per chapter, kartu rider, dan modal peta sebaran. --}}
-{{-- Var: $chapters (Collection<Chapter> dengan relasi members) --}}
+{{-- Section Chapters & Riders: chapter filter, rider cards, and the map modal. --}}
+{{-- Var: $chapters (Collection<Chapter> with members) --}}
 @php
     $mapCoords = [
         'Jakarta' => [242, 266],
@@ -79,7 +79,7 @@
         </div>
     </div>
 
-    {{-- Modal: Peta Sebaran Chapter --}}
+    {{-- Modal: chapter map --}}
     <div
         x-cloak
         x-show="mapOpen"

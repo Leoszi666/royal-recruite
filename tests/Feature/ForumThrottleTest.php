@@ -34,7 +34,7 @@ class ForumThrottleTest extends TestCase
                 ->assertRedirect(route('home').'#faq');
         }
 
-        // Flash sukses ter-render lewat komponen <x-flash> di layout publik.
+        // The <x-flash> component in the public layout renders the success flash.
         $this->get('/')
             ->assertOk()
             ->assertSee('Postingan forum berhasil dipublikasikan.');

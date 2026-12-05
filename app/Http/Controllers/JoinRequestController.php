@@ -15,8 +15,8 @@ class JoinRequestController extends Controller
         $data = $request->validated();
 
         $joinRequest = DB::transaction(function () use ($request, $data) {
-            // Registrasi akun = pengajuan keanggotaan: akun dibuat pending
-            // dan hanya aktif setelah pengurus menyetujui pengajuan.
+            // Registration is a membership request. The system makes the
+            // account as pending. Admin approval activates the account.
             $user = User::create([
                 'name' => $data['name'],
                 'email' => $data['email'],

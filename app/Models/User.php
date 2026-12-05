@@ -18,8 +18,6 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
-    public const ROLE_GUEST = 'guest';
-
     public const ROLE_MEMBER = 'member';
 
     public const ROLE_ADMIN = 'admin';
@@ -39,7 +37,7 @@ class User extends Authenticatable
     }
 
     /**
-     * Akun aktif hanya setelah pengajuan keanggotaan disetujui pengurus.
+     * The account is active only after admin approval of the membership request.
      */
     public function isApproved(): bool
     {
@@ -54,10 +52,5 @@ class User extends Authenticatable
     public function isAdmin(): bool
     {
         return $this->role === self::ROLE_ADMIN;
-    }
-
-    public function isMember(): bool
-    {
-        return $this->role === self::ROLE_MEMBER;
     }
 }

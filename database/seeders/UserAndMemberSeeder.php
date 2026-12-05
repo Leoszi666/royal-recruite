@@ -15,7 +15,7 @@ class UserAndMemberSeeder extends Seeder
     {
         $chapters = Chapter::query()->whereIn('code', ['BDG', 'JKT', 'YGY', 'BAL'])->get()->keyBy('code');
 
-        // Admin pengurus (terhubung ke profil member RN-ADM-01)
+        // Admin account. It links to member profile RN-ADM-01.
         $admin = User::create([
             'name' => 'Pengurus Royal Recruite',
             'email' => 'admin@royalrecruite.id',
@@ -27,7 +27,7 @@ class UserAndMemberSeeder extends Seeder
 
         $this->createMember($admin, $chapters['BDG'], 'Pengurus Royal Recruite', 'Bullet 350', 'RN-ADM-01', 'ketua_chapter', '2024-08-17', '2026-01-01', '2027-01-01');
 
-        // 8 rider contoh (urut per chapter sesuai Q3: RR-{KODE}-{SEQ})
+        // Eight sample riders. Member codes follow RR-{CODE}-{SEQ} in chapter order.
         $riders = [
             ['code' => 'BDG', 'name' => 'Raka Pratama', 'bike' => 'Classic 350', 'phone' => '0813-2219-4405', 'jabatan' => 'ketua_chapter', 'joined' => '2025-02-10', 'email' => 'raka@royalrecruite.id', 'issued' => '2026-01-10', 'expired' => '2027-01-10'],
             ['code' => 'BDG', 'name' => 'Bima Santoso', 'bike' => 'Meteor 350', 'phone' => '0819-1028-3349', 'jabatan' => 'road_captain', 'joined' => '2025-03-21', 'email' => 'bima@royalrecruite.id', 'issued' => '2026-01-10', 'expired' => '2027-01-10'],
@@ -58,7 +58,7 @@ class UserAndMemberSeeder extends Seeder
             $this->createMember($user, $chapters[$code], $rider['name'], $rider['bike'], $memberCode, $rider['jabatan'], $rider['joined'], $rider['issued'], $rider['expired']);
         }
 
-        // Antrian approvals contoh (pending)
+        // Sample pending approval queue.
         JoinRequest::create([
             'request_code' => 'JR-0001',
             'name' => 'Fajar Ramadhan',
