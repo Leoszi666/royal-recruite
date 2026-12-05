@@ -1006,3 +1006,77 @@
     -webkit-box-orient: vertical;
     overflow: hidden;
 }
+
+/* =====================================================================
+   MENU KELOLA — lingkaran yang muncul dari balik kartu ke sampingnya
+   (Kelola Kartu / Kelola Profil), memicu popup tengah layar
+   ===================================================================== */
+.rp-orb-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.rp-orb {
+    /* Jarak dari tengah kartu: menempel di tepi kartu (mobile),
+       terapung di luar kartu (desktop) */
+    --rp-shift: calc(min(720px, 100vw - 48px) / 2 - 46px);
+    pointer-events: auto;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 88px;
+    height: 88px;
+    border-radius: 9999px;
+    background: #ffffff;
+    border: 1px solid #e2e5eb;
+    box-shadow: 0 12px 32px rgba(13, 14, 16, 0.22);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    color: #0d0e10;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-size: 11px;
+    cursor: pointer;
+    transform: translate(-50%, -50%) scale(0);
+    opacity: 0;
+    transition:
+        transform 0.45s cubic-bezier(0.3, 1.4, 0.5, 1),
+        opacity 0.25s ease,
+        border-color 0.2s,
+        color 0.2s;
+}
+
+@media (min-width: 640px) {
+    .rp-orb { width: 104px; height: 104px; font-size: 12px; }
+}
+
+@media (min-width: 1024px) {
+    .rp-orb { --rp-shift: calc(min(720px, 100vw - 48px) / 2 + 66px); }
+}
+
+.rp-orb .material-symbols-outlined { font-size: 24px; }
+
+.rp-orb:hover {
+    border-color: #d93b1f;
+    color: #d93b1f;
+}
+
+.rp-orb-open .rp-orb-left {
+    transform: translate(calc(-50% - var(--rp-shift)), -50%) scale(1);
+    opacity: 1;
+}
+
+.rp-orb-open .rp-orb-right {
+    transform: translate(calc(-50% + var(--rp-shift)), -50%) scale(1);
+    opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .rp-orb { transition: opacity 0.2s ease; }
+}

@@ -46,11 +46,6 @@ class AppServiceProvider extends ServiceProvider
                 ->orderByDesc('id')
                 ->limit(10)
                 ->get());
-
-            $user = auth()->user();
-            $member = $user?->member()->with('chapter')->first();
-
-            $view->with('member', $member);
         });
     }
 }

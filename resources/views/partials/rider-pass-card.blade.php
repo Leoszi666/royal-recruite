@@ -20,8 +20,10 @@
     $chapterLabel = 'Royal Recruite Nusantara'.($hasMember ? ' — Chapter '.$member->chapter->name : '').' · Indonesia';
 @endphp
 
-<div class="rp-flip-stage w-full">
-    <div id="rp-flip-inner" class="rp-flip-inner">
+<div x-data="{ manageOpen: false, panel: null }" class="w-full">
+    <div class="relative">
+        <div class="rp-flip-stage w-full">
+            <div id="rp-flip-inner" class="rp-flip-inner">
         <!-- Sisi depan: kartu member -->
         <div class="rp-card-stage">
             <div class="rp-id-card">
@@ -218,7 +220,6 @@
                     </div>
                 </div>
             @elseif(! $hasCard)
-                {{-- Aktivasi Rider Pass --}}
                 <div class="rp-form-stage">
                     <form method="POST" action="{{ route('membership.activate') }}" class="rp-form-card">
                         @csrf
@@ -261,55 +262,153 @@
                         </div>
                     </form>
                 </div>
-            @else
-                {{-- Perpanjang membership --}}
-                <div class="rp-form-stage">
-                    <form method="POST" action="{{ route('membership.renew') }}" class="rp-form-card">
-                        @csrf
-                        <div class="form-head">
-                            <div>
-                                <h3>Perpanjang Membership</h3>
-                                <p>Konfirmasi perpanjangan membership tahunan Anda</p>
-                            </div>
-                            <span class="form-head-tag">Rider Pass</span>
-                        </div>
-                        <div class="form-body">
-                            <div class="renew-rows">
-                                <div class="renew-row"><span>Nama</span><b>{{ $member->name }}</b></div>
-                                <div class="renew-row"><span>Nomor Member</span><b>{{ $member->member_code }}</b></div>
-                                <div class="renew-row"><span>Berlaku Hingga</span><b>{{ $cardDate($card->expired_at) }}</b></div>
-                            </div>
-                            <p class="form-note">Perpanjangan menambah 1 tahun dari masa berlaku aktif dan sudah termasuk patch tahunan.</p>
-                            <button type="submit" class="form-submit">Perpanjang 1 Tahun</button>
-                        </div>
-                    </form>
-                </div>
             @endif
         </div>
+    </div>
+
+        @if ($hasUser && $hasCard)
+            <!-- Menu lingkaran yang muncul dari balik kartu ke sampingnya -->
+            <div class="rp-orb-layer" :class="manageOpen ? 'rp-orb-open' : ''">
+                <button type="button" class="rp-orb rp-orb-left" @click="panel = 'kartu'; manageOpen = false">
+                    <span class="material-symbols-outlined" aria-hidden="true">badge</span>
+                    <span>Kelola Kartu</span>
+                </button>
+                <button type="button" class="rp-orb rp-orb-right" @click="panel = 'profil'; manageOpen = false">
+                    <span class="material-symbols-outlined" aria-hidden="true">account_circle</span>
+                    <span>Kelola Profil</span>
+                </button>
+            </div>
+        @endif
     </div>
 </div>
 
 <!-- Tombol aksi flip -->
 <div class="mt-6 w-full flex flex-col items-center gap-2">
-    @if ($hasUser)
+    @if (! $hasUser)
         <button id="rp-action-btn" type="button" onclick="toggleRiderPass()" class="w-full px-6 py-3 bg-[#161616] text-white font-bold uppercase tracking-widest hover:bg-[#F96400] transition-colors">
-            {{ $hasCard ? 'Perpanjang Membership' : 'Dapatkan Membership' }}
+            Dapatkan Membership
         </button>
-        @if ($hasCard)
-            <div class="text-sm font-semibold {{ $isExpired ? 'text-[#c93318]' : 'text-gray-500' }}">
-                {{ $isExpired
-                    ? 'Membership kedaluwarsa sejak '.$cardDate($card->expired_at)
-                    : 'Membership aktif · berlaku hingga '.$cardDate($card->expired_at) }}
-            </div>
-            <button type="button" @click="editOpen = true" class="text-xs font-semibold uppercase tracking-widest text-gray-500 underline hover:text-[#F96400]">
-                Kelola foto & tanda tangan
-            </button>
-        @endif
+    @elseif($hasCard)
+        <button type="button" @click="manageOpen = !manageOpen; document.getElementById('rp-flip-inner').classList.remove('show-back')" class="w-full px-6 py-3 bg-[#161616] text-white font-bold uppercase tracking-widest hover:bg-[#F96400] transition-colors">
+            Kelola Membership
+        </button>
+        <div class="text-sm font-semibold {{ $isExpired ? 'text-[#c93318]' : 'text-gray-500' }}">
+            {{ $isExpired
+                ? 'Membership kedaluwarsa sejak '.$cardDate($card->expired_at)
+                : 'Membership aktif · berlaku hingga '.$cardDate($card->expired_at) }}
+        </div>
     @else
         <button id="rp-action-btn" type="button" onclick="toggleRiderPass()" class="w-full px-6 py-3 bg-[#161616] text-white font-bold uppercase tracking-widest hover:bg-[#F96400] transition-colors">
             Dapatkan Membership
         </button>
     @endif
+</div>
+
+<!-- Popup kelola (tengah layar) -->
+<div x-cloak x-show="panel" class="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div x-show="panel" x-transition.opacity @click="panel = null" class="absolute inset-0 bg-[#0d0e10]/70" aria-hidden="true"></div>
+
+    <div x-show="panel" x-transition class="relative w-full max-w-md max-h-[85vh] overflow-y-auto bg-white border border-gray-200 shadow-xl">
+        @if ($hasUser && $hasCard)
+            <!-- Panel: Kelola Kartu -->
+            <div x-show="panel === 'kartu'">
+                <div class="flex items-center justify-between px-6 py-4 bg-[#0d0e10] border-b-[3px] border-[#d93b1f]">
+                    <h4 class="font-['Barlow_Condensed',sans-serif] font-extrabold uppercase tracking-wider text-white text-lg">Kelola Kartu</h4>
+                    <button type="button" @click="panel = null" class="w-8 h-8 flex items-center justify-center text-gray-300 hover:text-white" aria-label="Tutup">
+                        <span class="material-symbols-outlined" aria-hidden="true">close</span>
+                    </button>
+                </div>
+                <div class="p-6 space-y-6">
+                    <section>
+                        <h5 class="text-xs font-extrabold uppercase tracking-widest text-gray-900">Perpanjang Membership</h5>
+                        <div class="mt-3 border border-gray-200 divide-y divide-gray-200 text-sm">
+                            <div class="flex items-center justify-between px-4 py-2.5"><span class="text-gray-500">Nama</span><b class="text-gray-900">{{ $member->name }}</b></div>
+                            <div class="flex items-center justify-between px-4 py-2.5"><span class="text-gray-500">Nomor Member</span><b class="text-gray-900">{{ $member->member_code }}</b></div>
+                            <div class="flex items-center justify-between px-4 py-2.5"><span class="text-gray-500">Berlaku Hingga</span><b class="text-gray-900">{{ $cardDate($card->expired_at) }}</b></div>
+                        </div>
+                        <p class="mt-3 text-xs text-gray-500">Perpanjangan menambah 1 tahun dari masa berlaku aktif dan sudah termasuk patch tahunan.</p>
+                        <form method="POST" action="{{ route('membership.renew') }}" class="mt-3">
+                            @csrf
+                            <button type="submit" class="w-full px-5 py-2.5 bg-[#0d0e10] text-white text-xs font-extrabold uppercase tracking-widest hover:bg-[#F96400] transition-colors">
+                                Perpanjang 1 Tahun
+                            </button>
+                        </form>
+                    </section>
+
+                    <section class="pt-5 border-t border-gray-200">
+                        <h5 class="text-xs font-extrabold uppercase tracking-widest text-gray-900">Foto Kartu Member</h5>
+                        <p class="mt-1 text-xs text-gray-500">Rasio potret 176×196. JPG/PNG/WEBP maksimal 2 MB.</p>
+                        @if ($member->photo_path)
+                            <img src="{{ asset('storage/'.$member->photo_path) }}" alt="Foto saat ini" class="mt-3 h-40 w-36 object-cover border border-gray-200">
+                        @endif
+                        <form method="POST" action="{{ route('membership.photo') }}" enctype="multipart/form-data" class="mt-3 space-y-3">
+                            @csrf
+                            <input type="file" name="photo" required
+                                   class="block w-full text-sm text-gray-600 file:mr-3 file:border-0 file:bg-[#0d0e10] file:px-4 file:py-2 file:text-xs file:font-bold file:uppercase file:tracking-widest file:text-white hover:file:bg-[#F96400]">
+                            @error('photo') <p class="text-xs font-semibold text-[#c93318]">{{ $message }}</p> @enderror
+                            <button type="submit" class="w-full px-5 py-2.5 bg-[#0d0e10] text-white text-xs font-extrabold uppercase tracking-widest hover:bg-[#F96400] transition-colors">
+                                Unggah Foto
+                            </button>
+                        </form>
+                    </section>
+
+                    <section class="pt-5 border-t border-gray-200">
+                        <h5 class="text-xs font-extrabold uppercase tracking-widest text-gray-900">Tanda Tangan</h5>
+                        <p class="mt-1 text-xs text-gray-500">Tampil di kanan bawah kartu. JPG/PNG/WEBP maksimal 2 MB.</p>
+                        @if ($member->signature_path)
+                            <img src="{{ asset('storage/'.$member->signature_path) }}" alt="Tanda tangan saat ini" class="mt-3 h-12 object-contain border border-gray-200 px-3 py-1">
+                        @endif
+                        <form method="POST" action="{{ route('membership.signature') }}" enctype="multipart/form-data" class="mt-3 space-y-3">
+                            @csrf
+                            <input type="file" name="signature" required
+                                   class="block w-full text-sm text-gray-600 file:mr-3 file:border-0 file:bg-[#0d0e10] file:px-4 file:py-2 file:text-xs file:font-bold file:uppercase file:tracking-widest file:text-white hover:file:bg-[#F96400]">
+                            @error('signature') <p class="text-xs font-semibold text-[#c93318]">{{ $message }}</p> @enderror
+                            <button type="submit" class="w-full px-5 py-2.5 bg-[#0d0e10] text-white text-xs font-extrabold uppercase tracking-widest hover:bg-[#F96400] transition-colors">
+                                Unggah Tanda Tangan
+                            </button>
+                        </form>
+                    </section>
+                </div>
+            </div>
+
+            <!-- Panel: Kelola Profil -->
+            <div x-show="panel === 'profil'">
+                <div class="flex items-center justify-between px-6 py-4 bg-[#0d0e10] border-b-[3px] border-[#d93b1f]">
+                    <h4 class="font-['Barlow_Condensed',sans-serif] font-extrabold uppercase tracking-wider text-white text-lg">Kelola Profil</h4>
+                    <button type="button" @click="panel = null" class="w-8 h-8 flex items-center justify-center text-gray-300 hover:text-white" aria-label="Tutup">
+                        <span class="material-symbols-outlined" aria-hidden="true">close</span>
+                    </button>
+                </div>
+                <div class="p-6">
+                    <form method="POST" action="{{ route('profile.update') }}" class="space-y-4">
+                        @method('patch')
+                        @csrf
+                        <div>
+                            <label for="popup-profile-name" class="block text-xs font-extrabold uppercase tracking-widest text-gray-900">Nama</label>
+                            <input id="popup-profile-name" name="name" type="text" value="{{ old('name', auth()->user()->name) }}" required autocomplete="name"
+                                   class="mt-1.5 block w-full border-gray-300 focus:border-[#F96400] focus:ring-[#F96400] text-sm">
+                        </div>
+                        <div>
+                            <label for="popup-profile-email" class="block text-xs font-extrabold uppercase tracking-widest text-gray-900">Email</label>
+                            <input id="popup-profile-email" name="email" type="email" value="{{ old('email', auth()->user()->email) }}" required autocomplete="email"
+                                   class="mt-1.5 block w-full border-gray-300 focus:border-[#F96400] focus:ring-[#F96400] text-sm">
+                        </div>
+                        @error('name') <p class="text-xs font-semibold text-[#c93318]">{{ $message }}</p> @enderror
+                        @error('email') <p class="text-xs font-semibold text-[#c93318]">{{ $message }}</p> @enderror
+                        <button type="submit" class="w-full px-5 py-2.5 bg-[#0d0e10] text-white text-xs font-extrabold uppercase tracking-widest hover:bg-[#F96400] transition-colors">
+                            Simpan Perubahan
+                        </button>
+                    </form>
+                    <form method="POST" action="{{ route('logout') }}" class="mt-6 pt-5 border-t border-gray-200">
+                        @csrf
+                        <button type="submit" class="w-full px-5 py-2.5 border border-gray-300 text-gray-700 text-xs font-extrabold uppercase tracking-widest hover:border-[#c93318] hover:text-[#c93318] transition-colors">
+                            Sign Out
+                        </button>
+                    </form>
+                </div>
+            </div>
+        @endif
+    </div>
 </div>
 
 <script>
@@ -329,7 +428,7 @@
         inner.classList.toggle('show-back');
         var btn = document.getElementById('rp-action-btn');
         var showBack = inner.classList.contains('show-back');
-        if (btn) btn.textContent = showBack ? 'Kembali' : "{{ $hasUser ? ($hasCard ? 'Perpanjang Membership' : 'Dapatkan Membership') : 'Dapatkan Membership' }}";
+        if (btn) btn.textContent = showBack ? 'Kembali' : "{{ $hasUser && $hasCard ? 'Kelola Membership' : 'Dapatkan Membership' }}";
         scaleRiderPassStage();
     }
 
