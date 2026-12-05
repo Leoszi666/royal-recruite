@@ -43,5 +43,12 @@
                 {{ __('Log in') }}
             </x-primary-button>
         </div>
+
+        <p class="mt-6 text-center text-sm text-gray-600">
+            Belum punya akun?
+            <a href="{{ route('home').'#iuran' }}" class="underline font-semibold text-gray-900 hover:text-orange-600">
+                Gabung Chapter — registrasi sekaligus pengajuan membership
+            </a>
+        </p>
     </form>
 </x-guest-layout>

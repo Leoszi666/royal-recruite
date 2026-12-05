@@ -53,7 +53,7 @@
                         @endif
                         <a href="{{ route('dashboard') }}" class="px-5 py-2.5 bg-primary text-on-primary font-label text-label-lg uppercase hover:bg-secondary hover:text-on-secondary transition-colors">Dashboard</a>
                     @else
-                        <a href="{{ route('home').'#iuran' }}" class="px-5 py-2.5 bg-primary text-on-primary font-label text-label-lg uppercase hover:bg-secondary hover:text-on-secondary transition-colors">Gabung Chapter</a>
+                        <a href="{{ route('login') }}" class="px-5 py-2.5 bg-primary text-on-primary font-label text-label-lg uppercase hover:bg-secondary hover:text-on-secondary transition-colors">Masuk</a>
                     @endauth
                 </div>
             </div>
@@ -117,7 +117,7 @@
             @auth
                 <a href="{{ route('dashboard') }}" @click="mobileOpen = false" class="mt-2 py-3 bg-secondary text-on-secondary font-label text-label-lg uppercase text-center hover:bg-primary hover:text-on-primary transition-colors">Dashboard</a>
             @else
-                <a href="{{ route('home').'#iuran' }}" @click="mobileOpen = false" class="mt-2 py-3 bg-secondary text-on-secondary font-label text-label-lg uppercase text-center hover:bg-primary hover:text-on-primary transition-colors">Gabung Chapter</a>
+                <a href="{{ route('login') }}" @click="mobileOpen = false" class="mt-2 py-3 bg-secondary text-on-secondary font-label text-label-lg uppercase text-center hover:bg-primary hover:text-on-primary transition-colors">Masuk</a>
             @endauth
         </nav>
     </aside>
