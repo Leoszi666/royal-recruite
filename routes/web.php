@@ -1,20 +1,46 @@
 <?php
 
+use App\Http\Controllers\Admin\ApprovalController;
+use App\Http\Controllers\Admin\RiderController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\JoinRequestController;
+use App\Http\Controllers\MembershipController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return view('welcome');
-});
+})->name('home');
 
-Route::get('/dashboard', function () {
-    return view('dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
+// Keanggotaan — pengajuan gabung chapter (publik)
+Route::get('/gabung', [JoinRequestController::class, 'create'])->name('join.create');
+Route::post('/join-request', [JoinRequestController::class, 'store'])->name('join.store');
 
-Route::middleware('auth')->group(function () {
+Route::get('/dashboard', [DashboardController::class, 'index'])
+    ->middleware(['auth', 'verified'])
+    ->name('dashboard');
+
+Route::middleware(['auth', 'verified'])->group(function () {
+    // Rider Pass (aktivasi wajib login dulu — Q4)
+    Route::post('/rider-pass/activate', [MembershipController::class, 'activate'])->name('membership.activate');
+    Route::post('/dashboard/membership/renew', [MembershipController::class, 'renew'])->name('membership.renew');
+    Route::get('/dashboard/membership/edit', [MembershipController::class, 'edit'])->name('membership.edit');
+    Route::post('/dashboard/membership/photo', [MembershipController::class, 'updatePhoto'])->name('membership.photo');
+    Route::post('/dashboard/membership/signature', [MembershipController::class, 'updateSignature'])->name('membership.signature');
+
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+});
+
+Route::middleware(['auth', 'verified', 'admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/approvals', [ApprovalController::class, 'index'])->name('approvals.index');
+    Route::post('/join-requests/{joinRequest}/approve', [ApprovalController::class, 'approve'])->name('approvals.approve');
+    Route::post('/join-requests/{joinRequest}/reject', [ApprovalController::class, 'reject'])->name('approvals.reject');
+
+    Route::get('/riders', [RiderController::class, 'index'])->name('riders.index');
+    Route::post('/riders/{member}/account', [RiderController::class, 'storeAccount'])->name('riders.account');
+    Route::patch('/riders/{member}', [RiderController::class, 'update'])->name('riders.update');
 });
 
 require __DIR__.'/auth.php';

@@ -1,0 +1,69 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Member;
+use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+
+class RiderController extends Controller
+{
+    public function index()
+    {
+        return view('admin.riders', [
+            'members' => Member::with(['user', 'chapter'])
+                ->orderBy('member_code')
+                ->get(),
+            'jabatanOptions' => Member::JABATAN_LABELS,
+        ]);
+    }
+
+    /**
+     * Q1: akun login dibuat manual oleh admin (approve join request
+     * hanya membuat profil member tanpa akun).
+     */
+    public function storeAccount(Request $request, Member $member)
+    {
+        if ($member->user_id && $member->user) {
+            return back()->with('error', $member->name.' sudah memiliki akun login.');
+        }
+
+        $validated = $request->validate([
+            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
+            'password' => ['required', 'string', 'min:8'],
+        ], [
+            'email.required' => 'Email wajib diisi.',
+            'email.email' => 'Format email tidak valid.',
+            'email.unique' => 'Email sudah dipakai akun lain.',
+            'password.required' => 'Password wajib diisi.',
+            'password.min' => 'Password minimal 8 karakter.',
+        ]);
+
+        DB::transaction(function () use ($member, $validated) {
+            $user = User::create([
+                'name' => $member->name,
+                'email' => $validated['email'],
+                'password' => $validated['password'],
+                'phone' => $member->phone,
+                'role' => User::ROLE_MEMBER,
+            ]);
+
+            $member->update(['user_id' => $user->id]);
+        });
+
+        return back()->with('status', 'Akun login untuk '.$member->name.' ('.$validated['email'].') berhasil dibuat.');
+    }
+
+    public function update(Request $request, Member $member)
+    {
+        $validated = $request->validate([
+            'jabatan' => ['required', 'in:'.implode(',', Member::JABATAN)],
+        ]);
+
+        $member->update(['jabatan' => $validated['jabatan']]);
+
+        return back()->with('status', 'Jabatan '.$member->name.' diperbarui.');
+    }
+}

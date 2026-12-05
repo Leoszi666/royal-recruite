@@ -19,7 +19,7 @@ class ChapterSeeder extends Seeder
         ];
 
         foreach ($chapters as $chapter) {
-            Chapter::create($chapter);
+            Chapter::firstOrCreate(['code' => $chapter['code']], $chapter);
         }
     }
 }

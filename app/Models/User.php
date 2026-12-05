@@ -19,7 +19,9 @@ class User extends Authenticatable
     use HasFactory, Notifiable;
 
     public const ROLE_GUEST = 'guest';
+
     public const ROLE_MEMBER = 'member';
+
     public const ROLE_ADMIN = 'admin';
 
     /**

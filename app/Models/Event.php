@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -31,7 +32,7 @@ class Event extends Model
         return $this->belongsTo(Chapter::class);
     }
 
-    public function scopeUpcoming($query): \Illuminate\Database\Eloquent\Builder
+    public function scopeUpcoming($query): Builder
     {
         return $query->whereDate('event_date', '>=', now()->toDateString());
     }
