@@ -173,6 +173,7 @@
 
                     {{-- Panel komentar (expand per post) --}}
                     <div x-show="expanded[post.id]" x-cloak class="border-t border-outline-variant bg-surface-container-low p-gutter-md flex flex-col gap-gutter-sm">
+                        @auth
                         <template x-for="comment in post.comments" :key="comment.id">
                             <div class="flex flex-col gap-2">
                                 <div class="flex flex-col gap-2">
@@ -329,6 +330,15 @@
                                 </div>
                             </div>
                         </template>
+                        @else
+                        <a
+                            href="{{ route('login') }}"
+                            class="flex items-center justify-center gap-2 px-3 py-2.5 bg-surface border border-outline-variant font-label text-label-sm uppercase text-on-surface-variant no-underline hover:border-primary transition-colors"
+                        >
+                            <span class="material-symbols-outlined text-title-md" aria-hidden="true">lock</span>
+                            Masuk untuk melihat balasan
+                        </a>
+                        @endauth
 
                         {{-- Input komentar baru --}}
                         @auth

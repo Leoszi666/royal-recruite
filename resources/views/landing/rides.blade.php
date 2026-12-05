@@ -104,6 +104,9 @@
                                         <h3 class="event-title">{{ $event->title }}</h3>
                                         <p class="event-subtitle">{{ $event->subtitle }}</p>
                                     </div>
+                                    @if ($event->description)
+                                        <p class="event-desc">{{ $event->description }}</p>
+                                    @endif
                                     <div class="dashed-divider"></div>
                                     <div class="info-boxes">
                                         <div class="info-pill">
@@ -120,6 +123,14 @@
                                             <div class="pill-text">
                                                 <span class="pill-label">LOKASI</span>
                                                 <strong class="pill-value">{{ $event->location }}</strong>
+                                            </div>
+                                        </div>
+                                        <div class="info-pill">
+                                            <span class="material-symbols-outlined icon">pin_drop</span>
+                                            <div class="divider-v"></div>
+                                            <div class="pill-text">
+                                                <span class="pill-label">KUMPUL</span>
+                                                <strong class="pill-value">{{ $event->meeting_point ?? '—' }}</strong>
                                             </div>
                                         </div>
                                     </div>

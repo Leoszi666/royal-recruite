@@ -835,6 +835,7 @@
     -webkit-backdrop-filter: blur(14px);
     color: #FFFFFF;
     padding: 12px;
+    overflow: hidden;
     clip-path: polygon(
         14px 0%, calc(100% - 14px) 0%,
         100% 14px, 100% calc(100% - 14px),
@@ -913,6 +914,18 @@
     text-transform: uppercase;
 }
 
+.event-desc {
+    font-size: 0.8rem;
+    line-height: 1.5;
+    color: rgba(255, 255, 255, 0.78);
+    margin: 6px 0 0 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
 .dashed-divider {
     height: 7px;
     margin: 20px 0;
@@ -979,6 +992,22 @@
     font-size: 0.72rem;
     text-align: right;
     opacity: 0.75;
+}
+
+/* Mobile: padatkan kartu agar deskripsi + 3 pill tetap muat di 500px */
+@media (max-width: 639px) {
+    .event-desc {
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+    }
+
+    .dashed-divider {
+        margin: 12px 0;
+    }
+
+    .card-header {
+        margin-bottom: 12px;
+    }
 }
 
 .map-preview-box {

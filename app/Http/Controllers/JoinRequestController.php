@@ -42,6 +42,6 @@ class JoinRequestController extends Controller
 
         return redirect()
             ->to(route('home').'#iuran')
-            ->with('status', 'Pengajuan '.$joinRequest->request_code.' berhasil dikirim. Setelah disetujui pengurus, akun '.$data['email'].' langsung aktif dan Anda dapat login.');
+            ->with('status', 'Pengajuan berhasil dikirim — menunggu persetujuan pengurus.');
     }
 }

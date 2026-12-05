@@ -85,7 +85,8 @@ class HomeController extends Controller
             'body' => $post->body,
             'canManage' => $user !== null && ($user->isAdmin() || $post->user_id === $user->id),
             'myVote' => $myVotesByPostId->has($post->id) ? (int) $myVotesByPostId->get($post->id) : null,
-            'comments' => $this->commentTree($post, $user),
+            // Komentar hanya disematkan ke payload untuk user yang sudah login.
+            'comments' => $user !== null ? $this->commentTree($post, $user) : [],
         ]);
 
         return view('landing', [
