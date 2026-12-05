@@ -756,6 +756,8 @@
     grid-auto-columns: calc((100% - 48px) / 3);
     gap: 24px;
     overflow: hidden;
+    transition: transform 0.45s ease-out;
+    will-change: transform;
 }
 
 @media (max-width: 1023px) {
@@ -767,6 +769,12 @@
 @media (max-width: 639px) {
     .event-grid {
         grid-auto-columns: 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .event-grid {
+        transition: none;
     }
 }
 

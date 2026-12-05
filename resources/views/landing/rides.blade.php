@@ -5,17 +5,52 @@
     id="kegiatan"
     class="relative overflow-hidden py-section scroll-mt-20"
     x-data="{
+        count: {{ $events->count() }},
         index: 0,
-        max: Math.max({{ $events->count() }} - 3, 0),
-        go(delta) {
-            const cards = this.$refs.grid.querySelectorAll('.flip-card');
+        perView: 3,
+        maxIndex: 0,
+        startX: null,
+        startY: 0,
+        dx: 0,
+        dy: 0,
+        recalc() {
+            this.perView = window.innerWidth < 640 ? 1 : (window.innerWidth < 1024 ? 2 : 3);
+            this.maxIndex = Math.max(this.count - this.perView, 0);
+            this.index = Math.min(this.index, this.maxIndex);
+            this.apply();
+        },
+        apply() {
+            const grid = this.$refs.grid;
+            const cards = grid ? grid.querySelectorAll('.flip-card') : [];
             if (!cards.length) return;
-            const step = cards[0].getBoundingClientRect().width + 24;
-            this.index = Math.min(Math.max(this.index + delta, 0), this.max);
-            this.$refs.grid.style.transition = 'transform 0.4s ease-out';
-            this.$refs.grid.style.transform = 'translateX(' + (-this.index * step) + 'px)';
+            const gap = parseFloat(getComputedStyle(grid).columnGap) || 0;
+            const step = cards[0].getBoundingClientRect().width + gap;
+            grid.style.transform = 'translateX(' + (-this.index * step) + 'px)';
+        },
+        go(delta) {
+            this.index = Math.min(Math.max(this.index + delta, 0), this.maxIndex);
+            this.apply();
+        },
+        touchStart(e) {
+            this.startX = e.touches[0].clientX;
+            this.startY = e.touches[0].clientY;
+            this.dx = 0;
+            this.dy = 0;
+        },
+        touchMove(e) {
+            if (this.startX === null) return;
+            this.dx = e.touches[0].clientX - this.startX;
+            this.dy = e.touches[0].clientY - this.startY;
+        },
+        touchEnd() {
+            if (this.startX !== null && Math.abs(this.dx) > 48 && Math.abs(this.dx) > Math.abs(this.dy)) {
+                this.go(this.dx < 0 ? 1 : -1);
+            }
+            this.startX = null;
         }
     }"
+    x-init="recalc()"
+    @resize.window.debounce.150ms="recalc()"
 >
     <img src="{{ asset('assets/tours-new.webp') }}" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover" />
     <div class="absolute inset-0 bg-secondary/80"></div>
@@ -28,7 +63,7 @@
                 type="button"
                 @click="go(-1)"
                 :disabled="index <= 0"
-                class="event-nav-btn absolute left-0 top-1/2 -translate-y-1/2 -translate-x-1/2 z-10"
+                class="event-nav-btn absolute left-0 top-1/2 -translate-y-1/2 -translate-x-1/2 max-lg:left-5 z-10"
                 aria-label="Kartu Sebelumnya"
             >
                 <span class="material-symbols-outlined text-title-lg" aria-hidden="true">chevron_left</span>
@@ -36,14 +71,20 @@
             <button
                 type="button"
                 @click="go(1)"
-                :disabled="index >= max"
-                class="event-nav-btn absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 z-10"
+                :disabled="index >= maxIndex"
+                class="event-nav-btn absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 max-lg:right-5 z-10"
                 aria-label="Kartu Berikutnya"
             >
                 <span class="material-symbols-outlined text-title-lg" aria-hidden="true">chevron_right</span>
             </button>
 
-            <div class="event-grid px-gutter-md lg:px-gutter-xl" x-ref="grid">
+            <div
+                class="event-grid px-gutter-md lg:px-gutter-xl"
+                x-ref="grid"
+                @touchstart.passive="touchStart($event)"
+                @touchmove.passive="touchMove($event)"
+                @touchend.passive="touchEnd()"
+            >
                 @forelse ($events as $event)
                     <div
                         class="flip-card"
