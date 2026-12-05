@@ -785,12 +785,18 @@
 }
 
 /* ===== Kegiatan & Perjalanan: slider + flip ticket card ===== */
+/* Viewport tanpa transform yang meng-clip; track (.event-grid) di dalamnya
+   yang di-translate. Kalau clip ada di elemen yang sama dengan transform,
+   kartu di luar box ikut terpotong di layer render → blank saat di-slide. */
+.event-viewport {
+    overflow: hidden;
+}
+
 .event-grid {
     display: grid;
     grid-auto-flow: column;
     grid-auto-columns: calc((100% - 48px) / 3);
     gap: 24px;
-    overflow: hidden;
     transition: transform 0.45s ease-out;
     will-change: transform;
 }

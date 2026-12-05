@@ -78,13 +78,14 @@
                 <span class="material-symbols-outlined text-title-lg" aria-hidden="true">chevron_right</span>
             </button>
 
-            <div
-                class="event-grid px-gutter-md lg:px-gutter-xl"
-                x-ref="grid"
-                @touchstart.passive="touchStart($event)"
-                @touchmove.passive="touchMove($event)"
-                @touchend.passive="touchEnd()"
-            >
+            <div class="event-viewport">
+                <div
+                    class="event-grid px-gutter-md lg:px-gutter-xl"
+                    x-ref="grid"
+                    @touchstart.passive="touchStart($event)"
+                    @touchmove.passive="touchMove($event)"
+                    @touchend.passive="touchEnd()"
+                >
                 @forelse ($events as $event)
                     <div
                         class="flip-card"
@@ -169,6 +170,7 @@
                 @empty
                     <p class="font-body text-body-lg text-on-secondary/85 text-center py-gutter-xl">Belum ada jadwal ride — nantikan pengumuman berikutnya.</p>
                 @endforelse
+                </div>
             </div>
 
             {{-- Indikator posisi slider: jumlah titik = jumlah posisi slide --}}
