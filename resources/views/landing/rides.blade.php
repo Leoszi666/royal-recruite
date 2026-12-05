@@ -170,6 +170,19 @@
                     <p class="font-body text-body-lg text-on-secondary/85 text-center py-gutter-xl">Belum ada jadwal ride — nantikan pengumuman berikutnya.</p>
                 @endforelse
             </div>
+
+            {{-- Indikator posisi slider: jumlah titik = jumlah posisi slide --}}
+            <div class="event-dots lg:hidden" x-show="count > perView" aria-label="Posisi kartu">
+                <template x-for="dot in count - perView + 1" :key="dot">
+                    <button
+                        type="button"
+                        class="event-dot"
+                        :class="{ 'is-active': index === dot - 1 }"
+                        @click="index = dot - 1; apply()"
+                        :aria-label="'Ke kartu ' + dot"
+                    ></button>
+                </template>
+            </div>
         </div>
     </div>
 </section>
