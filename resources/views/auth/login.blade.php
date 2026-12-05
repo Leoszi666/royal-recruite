@@ -1,53 +1,50 @@
 <x-guest-layout>
-    <!-- Session Status -->
-    <x-auth-session-status class="mb-4" :status="session('status')" />
+    <x-auth-session-status class="mb-gutter-md" :status="session('status')" />
 
-    <form method="POST" action="{{ route('login') }}">
+    <h1 class="font-title text-headline-lg uppercase text-on-surface">Masuk</h1>
+
+    <form method="POST" action="{{ route('login') }}" class="mt-gutter-lg flex flex-col gap-gutter-md">
         @csrf
 
-        <!-- Email Address -->
+        <!-- Email -->
         <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autofocus autocomplete="username" />
+            <x-input-label for="email" :value="'Email'" />
+            <x-text-input id="email" class="block mt-gutter-xs w-full" type="email" name="email" :value="old('email')" required autofocus autocomplete="username" placeholder="email@anda.com" />
             <x-input-error :messages="$errors->get('email')" class="mt-2" />
         </div>
 
         <!-- Password -->
-        <div class="mt-4">
-            <x-input-label for="password" :value="__('Password')" />
-
-            <x-text-input id="password" class="block mt-1 w-full"
+        <div>
+            <x-input-label for="password" :value="'Password'" />
+            <x-text-input id="password" class="block mt-gutter-xs w-full"
                             type="password"
                             name="password"
                             required autocomplete="current-password" />
-
             <x-input-error :messages="$errors->get('password')" class="mt-2" />
         </div>
 
-        <!-- Remember Me -->
-        <div class="block mt-4">
-            <label for="remember_me" class="inline-flex items-center">
-                <input id="remember_me" type="checkbox" class="rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500" name="remember">
-                <span class="ms-2 text-sm text-gray-600">{{ __('Remember me') }}</span>
+        <!-- Remember me + lupa password -->
+        <div class="flex items-center justify-between gap-gutter-sm">
+            <label for="remember_me" class="inline-flex items-center gap-gutter-xs text-body-md text-on-surface-variant cursor-pointer">
+                <input id="remember_me" type="checkbox" class="accent-primary" name="remember">
+                Ingat saya
             </label>
-        </div>
 
-        <div class="flex items-center justify-end mt-4">
             @if (Route::has('password.request'))
-                <a class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" href="{{ route('password.request') }}">
-                    {{ __('Forgot your password?') }}
+                <a class="font-label text-label-sm uppercase text-on-surface-variant hover:text-primary transition-colors" href="{{ route('password.request') }}">
+                    Lupa Password?
                 </a>
             @endif
-
-            <x-primary-button class="ms-3">
-                {{ __('Log in') }}
-            </x-primary-button>
         </div>
 
-        <p class="mt-6 text-center text-sm text-gray-600">
+        <button type="submit" class="w-full py-3 bg-primary text-on-primary font-label text-label-lg uppercase hover:bg-secondary hover:text-on-secondary transition-colors">
+            Masuk
+        </button>
+
+        <p class="text-center text-body-md text-on-surface-variant">
             Belum punya akun?
-            <a href="{{ route('home').'#iuran' }}" class="underline font-semibold text-gray-900 hover:text-orange-600">
-                Gabung Chapter — registrasi sekaligus pengajuan membership
+            <a href="{{ route('home').'#iuran' }}" class="font-semibold text-on-surface underline hover:text-primary transition-colors">
+                Gabung Chapter
             </a>
         </p>
     </form>
