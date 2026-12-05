@@ -9,21 +9,6 @@
                         <img src="{{ asset('assets/royal_recruite_logo_svg_transparan.svg') }}" alt="Royal Recruite" class="block h-9 w-auto" />
                     </a>
                 </div>
-
-                <!-- Navigation Links -->
-                <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
-                    @unless (request()->routeIs('admin.*'))
-                        <x-nav-link :href="route('home').'#iuran'" :active="false">
-                            {{ __('Rider Pass') }}
-                        </x-nav-link>
-                    @endunless
-
-                    @if (Auth::user()->isAdmin())
-                        <x-nav-link :href="route('admin.approvals.index')" :active="request()->routeIs('admin.*')">
-                            {{ __('Admin Panel') }}
-                        </x-nav-link>
-                    @endif
-                </div>
             </div>
 
             <!-- Settings Dropdown -->
@@ -74,20 +59,6 @@
 
     <!-- Responsive Navigation Menu -->
     <div :class="{'block': open, 'hidden': ! open}" class="hidden sm:hidden">
-        <div class="pt-2 pb-3 space-y-1">
-            @unless (request()->routeIs('admin.*'))
-                <x-responsive-nav-link :href="route('home').'#iuran'" :active="false">
-                    {{ __('Rider Pass') }}
-                </x-responsive-nav-link>
-            @endunless
-
-            @if (Auth::user()->isAdmin())
-                <x-responsive-nav-link :href="route('admin.approvals.index')" :active="request()->routeIs('admin.*')">
-                    {{ __('Admin Panel') }}
-                </x-responsive-nav-link>
-            @endif
-        </div>
-
         <!-- Responsive Settings Options -->
         <div class="pt-4 pb-1 border-t border-gray-200">
             <div class="px-4">
