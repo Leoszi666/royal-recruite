@@ -4,9 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Models\Chapter;
 use App\Models\Event;
+use App\Models\ForumComment;
 use App\Models\ForumPost;
 use App\Models\HeroSlide;
 use App\Models\Member;
+use App\Models\User;
+use App\Models\Vote;
 use Illuminate\Http\Request;
 
 class HomeController extends Controller
@@ -48,27 +51,42 @@ class HomeController extends Controller
             'next_ride' => $events->first()?->event_date?->locale('id')->translatedFormat('d M') ?? '—',
         ];
 
-        $member = $request->user()?->member()->with('chapter')->first();
+        $user = $request->user();
+        $member = $user?->member()->with('chapter')->first();
         $card = $member?->cards()->orderByDesc('id')->first();
 
         $forumPosts = ForumPost::query()
             ->with(['user', 'chapter'])
             ->withCount('allComments')
             ->orderByDesc('upvotes')
-            ->get()
-            ->map(fn (ForumPost $post) => [
-                'id' => $post->id,
-                'category' => $post->category,
-                'categoryLabel' => ForumPost::CATEGORY_LABELS[$post->category] ?? $post->category,
-                'author' => $post->user?->name ?? 'Anonim',
-                'chapter' => $post->chapter?->name ?? '-',
-                'time' => $post->created_at->locale('id')->diffForHumans(),
-                'upvotes' => (int) $post->upvotes,
-                'comments' => (int) $post->all_comments_count,
-                'solved' => (bool) $post->is_solved,
-                'title' => $post->title,
-                'body' => $post->body,
-            ]);
+            ->get();
+
+        // Vote milik user pada tiap post (untuk state panah up/down).
+        $myVotesByPostId = collect();
+        if ($user) {
+            $myVotesByPostId = Vote::query()
+                ->where('user_id', $user->id)
+                ->where('votable_type', 'post')
+                ->whereIn('votable_id', $forumPosts->modelKeys())
+                ->pluck('value', 'votable_id');
+        }
+
+        $forumPosts = $forumPosts->map(fn (ForumPost $post) => [
+            'id' => $post->id,
+            'category' => $post->category,
+            'categoryLabel' => ForumPost::CATEGORY_LABELS[$post->category] ?? $post->category,
+            'author' => $post->user?->name ?? 'Anonim',
+            'chapter' => $post->chapter?->name ?? '-',
+            'time' => $post->created_at->locale('id')->diffForHumans(),
+            'upvotes' => (int) $post->upvotes,
+            'commentsCount' => (int) $post->all_comments_count,
+            'solved' => (bool) $post->is_solved,
+            'title' => $post->title,
+            'body' => $post->body,
+            'canManage' => $user !== null && ($user->isAdmin() || $post->user_id === $user->id),
+            'myVote' => $myVotesByPostId->has($post->id) ? (int) $myVotesByPostId->get($post->id) : null,
+            'comments' => $this->commentTree($post, $user),
+        ]);
 
         return view('landing', [
             'heroSlides' => $heroSlides,
@@ -81,6 +99,36 @@ class HomeController extends Controller
             'bikeModels' => config('royalrecruite.bike_models'),
             'forumPosts' => $forumPosts,
         ]);
+    }
+
+    /**
+     * Komentar top-level + balasan satu tingkat, siap render via Alpine.
+     */
+    private function commentTree(ForumPost $post, ?User $user): array
+    {
+        $format = fn (ForumComment $comment): array => [
+            'id' => $comment->id,
+            'author' => $comment->user?->name ?? 'Anonim',
+            'time' => $comment->created_at->locale('id')->diffForHumans(),
+            'body' => $comment->body,
+            'edited' => (bool) $comment->is_edited,
+            'canManage' => $user !== null && ($user->isAdmin() || $comment->user_id === $user->id),
+            'replies' => [],
+        ];
+
+        $topLevel = $post->comments()->with(['user', 'replies.user'])->orderBy('created_at')->orderBy('id')->get();
+
+        return $topLevel
+            ->map(function (ForumComment $comment) use ($user, $format) {
+                $row = $format($comment);
+                $row['replies'] = $comment->replies
+                    ->sortBy(fn (ForumComment $reply) => [$reply->created_at->timestamp, $reply->id])
+                    ->map($format)
+                    ->all();
+
+                return $row;
+            })
+            ->all();
     }
 
     /**

@@ -1,8 +1,8 @@
--- Nilai kontekstual:
--- $member  : ?App\Models\Member  (profil member milik user yang login)
--- $card    : ?App\Models\MembershipCard (kartu terbaru milik member)
--- $chapters: Collection<Chapter> (chapter aktif, untuk form aktivasi)
--- $bikeModels: array<string> (config royalrecruite.bike_models)
+{{-- Nilai kontekstual: --}}
+{{-- $member  : ?App\Models\Member  (profil member milik user yang login) --}}
+{{-- $card    : ?App\Models\MembershipCard (kartu terbaru milik member) --}}
+{{-- $chapters: Collection<Chapter> (chapter aktif, untuk form aktivasi) --}}
+{{-- $bikeModels: array<string> (config royalrecruite.bike_models) --}}
 
 @php
     $months = ['JAN', 'FEB', 'MAR', 'APR', 'MEI', 'JUN', 'JUL', 'AGU', 'SEP', 'OKT', 'NOV', 'DES'];

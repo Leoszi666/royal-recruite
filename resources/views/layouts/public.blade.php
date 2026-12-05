@@ -60,6 +60,22 @@
         </header>
 
         <main class="flex-1">
+            @if (session('status'))
+                <div class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-xl mt-gutter-md">
+                    <div class="border-l-4 border-primary bg-brand-soft text-on-brand-soft p-4 font-body text-body-md">{{ session('status') }}</div>
+                </div>
+            @endif
+
+            @if (session('error'))
+                <div class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-xl mt-gutter-md">
+                    <div class="border-l-4 border-[#BA1A1A] bg-surface text-[#BA1A1A] p-4 font-body text-body-md">{{ session('error') }}</div>
+                </div>
+            @elseif ($errors->any())
+                <div class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-xl mt-gutter-md">
+                    <div class="border-l-4 border-[#BA1A1A] bg-surface text-[#BA1A1A] p-4 font-body text-body-md">Periksa kembali isian formulir yang ditandai.</div>
+                </div>
+            @endif
+
             @yield('content')
         </main>
 

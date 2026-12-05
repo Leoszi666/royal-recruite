@@ -1,5 +1,5 @@
--- Section Chapters & Riders: filter per chapter, kartu rider, dan modal peta sebaran.
--- Var: $chapters (Collection<Chapter> dengan relasi members)
+{{-- Section Chapters & Riders: filter per chapter, kartu rider, dan modal peta sebaran. --}}
+{{-- Var: $chapters (Collection<Chapter> dengan relasi members) --}}
 @php
     $mapCoords = [
         'Jakarta' => [242, 266],

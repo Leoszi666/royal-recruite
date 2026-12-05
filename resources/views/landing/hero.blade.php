@@ -1,5 +1,5 @@
--- Hero slider: slide dari tabel hero_slides, crossfade + auto-advance 6 detik.
--- Var: $heroSlides (Collection<HeroSlide>, dijamin tidak kosong dari HomeController)
+{{-- Hero slider: slide dari tabel hero_slides, crossfade + auto-advance 6 detik. --}}
+{{-- Var: $heroSlides (Collection<HeroSlide>, dijamin tidak kosong dari HomeController) --}}
 <section
     class="relative"
     x-data="{

@@ -3,6 +3,8 @@
 use App\Http\Controllers\Admin\ApprovalController;
 use App\Http\Controllers\Admin\RiderController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ForumCommentController;
+use App\Http\Controllers\ForumPostController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\JoinRequestController;
 use App\Http\Controllers\MembershipController;
@@ -30,6 +32,15 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+
+    // Forum — feed dibaca publik di landing, CRUD untuk member (owner/admin via policy)
+    Route::post('/forum', [ForumPostController::class, 'store'])->name('forum.store');
+    Route::patch('/forum/{post}', [ForumPostController::class, 'update'])->name('forum.update');
+    Route::delete('/forum/{post}', [ForumPostController::class, 'destroy'])->name('forum.destroy');
+    Route::post('/forum/{post}/vote', [ForumPostController::class, 'vote'])->name('forum.vote');
+    Route::post('/forum/{post}/comments', [ForumCommentController::class, 'store'])->name('forum.comments.store');
+    Route::patch('/comments/{comment}', [ForumCommentController::class, 'update'])->name('forum.comments.update');
+    Route::delete('/comments/{comment}', [ForumCommentController::class, 'destroy'])->name('forum.comments.destroy');
 });
 
 Route::middleware(['auth', 'verified', 'admin'])->prefix('admin')->name('admin.')->group(function () {

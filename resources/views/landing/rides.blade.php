@@ -1,6 +1,6 @@
--- Section Rides & upcoming events: latar foto konvoi gelap, slider horizontal
--- (maks 3 kartu terlihat), kartu flip ticket dengan preview lokasi Google Maps.
--- Var: $events (Collection<Event>)
+{{-- Section Rides & upcoming events: latar foto konvoi gelap, slider horizontal --}}
+{{-- (maks 3 kartu terlihat), kartu flip ticket dengan preview lokasi Google Maps. --}}
+{{-- Var: $events (Collection<Event>) --}}
 <section
     id="kegiatan"
     class="relative overflow-hidden py-section scroll-mt-20"

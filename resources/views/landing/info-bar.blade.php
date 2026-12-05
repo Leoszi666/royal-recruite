@@ -1,5 +1,5 @@
--- Docked info bar: 3 statistik komunitas + agenda next sunmori.
--- Var: $stats (array: chapters, riders, next_ride), $nextEvent (?App\Models\Event)
+{{-- Docked info bar: 3 statistik komunitas + agenda next sunmori. --}}
+{{-- Var: $stats (array: chapters, riders, next_ride), $nextEvent (?App\Models\Event) --}}
 <section class="info-bar-wrapper" aria-label="Statistik komunitas dan agenda terdekat">
     <div class="info-bar-container">
         <div class="info-bar-grid">

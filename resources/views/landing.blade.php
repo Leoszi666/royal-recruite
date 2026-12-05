@@ -6,5 +6,5 @@
     @include('landing.rides')
     @include('landing.chapters')
     @include('landing.rider-pass')
-    @include('landing.forum-preview')
+    @include('landing.forum')
 @endsection
