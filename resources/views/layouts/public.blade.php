@@ -5,7 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>{{ config('app.name', 'Royal Recruite') }} — Pure Riding Nusantara</title>
+    <title>{{ config('app.name', 'Royal Recruite') }}</title>
+
+    <link rel="icon" type="image/svg+xml" href="{{ asset('assets/royal_recruite_logo_svg_transparan.svg') }}">
 
     <meta name="description" content="Wadah kebersamaan pengendara Royal Enfield lintas kota di Indonesia.">
 
