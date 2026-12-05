@@ -1,6 +1,6 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-900 leading-tight">
+        <h2 class="font-headline text-headline-lg-mobile uppercase text-gray-900 leading-tight">
             Rider Pass
         </h2>
     </x-slot>
