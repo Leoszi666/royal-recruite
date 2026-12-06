@@ -9,21 +9,6 @@ use Illuminate\Http\Request;
 
 class EventController extends Controller
 {
-    /**
-     * Ride card photo files in public/assets. The admin selects one file.
-     * There is no upload.
-     */
-    private const IMAGE_OPTIONS = [
-        'assets/classic-chrome-d.jpg' => 'Classic Chrome — studio',
-        'assets/tours-new.webp' => 'Konvoi Tours — latar gelap',
-        'assets/himalayan.jpg' => 'Himalayan — Bromo',
-        'assets/moto-himalayan-2020.jpg' => 'Himalayan 2020',
-        'assets/hero_sliding_banner_enhanced_16_9.jpeg' => 'Hero Banner 16:9',
-        'assets/adventure-thumbnail.jpg' => 'Adventure Thumbnail',
-        'assets/moto-himalayan-batch1-and-2.jpg' => 'Himalayan Batch 1 & 2',
-        'assets/motor-rider.png' => 'Motor Rider (PNG)',
-    ];
-
     public function index()
     {
         return view('admin.events', [
@@ -33,7 +18,6 @@ class EventController extends Controller
                 ->orderBy('id')
                 ->get(),
             'chapters' => Chapter::query()->orderBy('name')->get(),
-            'imageOptions' => self::IMAGE_OPTIONS,
         ]);
     }
 
@@ -87,13 +71,11 @@ class EventController extends Controller
             'meeting_point' => ['required', 'string', 'max:200'],
             'location' => ['required', 'string', 'max:200'],
             'maps_url' => ['nullable', 'url', 'max:2000'],
-            'image_path' => ['nullable', 'string', 'max:255'],
             'description' => ['nullable', 'string', 'max:2000'],
         ]);
 
         $data['is_published'] = $request->boolean('is_published');
         $data['maps_url'] = $data['maps_url'] ?? null;
-        $data['image_path'] = $data['image_path'] ?? null;
 
         return $data;
     }

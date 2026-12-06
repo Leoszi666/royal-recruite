@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Models\Announcement;
 use App\Models\ForumComment;
 use App\Models\ForumPost;
+use App\Models\MemberNotice;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
@@ -41,6 +42,21 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('forum-votes', fn (Request $request) => Limit::perMinute((int) config('royalrecruite.rate_limits.forum_votes', 60))->by($request->user()?->id ?: $request->ip()));
 
         View::composer('layouts.public', function ($view) {
+            // Kabar Komunitas is member-only. Guests get no drawer and no
+            // personal notices.
+            $user = auth()->user();
+
+            $notices = collect();
+            if ($user) {
+                $notices = MemberNotice::query()
+                    ->where('user_id', $user->id)
+                    ->orderByDesc('created_at')
+                    ->orderByDesc('id')
+                    ->limit(10)
+                    ->get();
+            }
+
+            $view->with('notices', $notices);
             $view->with('announcements', Announcement::query()
                 ->orderByDesc('is_pinned')
                 ->orderByDesc('published_at')

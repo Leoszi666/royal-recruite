@@ -103,6 +103,26 @@
     .rp-flip-inner.rp-refreshing { animation: none; }
 }
 
+/* Manage panel faces. The renewal payment view flips in like the card
+   flip, so the panel keeps one compact face instead of growing long. */
+.rp-panel-flip-stage { perspective: 1400px; }
+
+.rp-panel-face {
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+}
+
+@keyframes rpPanelFlipIn {
+    from { transform: rotateY(90deg); opacity: 0; }
+    to { transform: rotateY(0deg); opacity: 1; }
+}
+
+.rp-panel-face.rp-panel-flip-in { animation: rpPanelFlipIn 0.45s ease-in-out; }
+
+@media (prefers-reduced-motion: reduce) {
+    .rp-panel-face.rp-panel-flip-in { animation: none; }
+}
+
 .rp-card-stage {
     position: relative;
     width: 100%;

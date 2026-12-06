@@ -16,11 +16,13 @@
     $hasUser = auth()->check();
     $hasMember = (bool) $member;
     $hasCard = (bool) $card;
+    $isPengurus = $hasUser && auth()->user()->isAdmin();
     $chapterLabel = 'Royal Recruite Nusantara'.($hasMember ? ' — Chapter '.$member->chapter->name : '').' · Indonesia';
 @endphp
 
-<div x-data="{ manageOpen: false, panel: null }"
-     @if ($errors->has('photo') || $errors->has('signature')) x-init="panel = 'kartu'"
+<div x-data="{ manageOpen: false, panel: null, renewView: false, flipBack: false }"
+     @if ($errors->has('proof')) x-init="panel = 'kartu'; renewView = true"
+     @elseif($errors->has('avatar') || $errors->has('signature')) x-init="panel = 'kartu'"
      @elseif($errors->has('name') || $errors->has('email') || $errors->has('phone') || $errors->updatePassword->has('current_password') || $errors->updatePassword->has('password')) x-init="panel = 'profil'"
      @endif class="w-full">
     <div class="relative">
@@ -52,8 +54,11 @@
                         <div class="{{ $hasCard ? 'photo-frame-active' : 'photo-frame' }}">
                             <div class="bracket-tl"></div>
                             <div class="bracket-br"></div>
-                            @if ($hasMember && $member->photo_path)
-                                <img src="{{ asset('storage/'.$member->photo_path) }}" alt="Foto {{ $member->name }}" class="h-full w-full object-cover">
+                            @php
+                                $cardPhoto = $member->photo_path ?? ($hasUser ? auth()->user()?->avatar_path : null);
+                            @endphp
+                            @if ($hasMember && $cardPhoto)
+                                <img src="{{ asset('storage/'.$cardPhoto) }}" alt="Foto {{ $member->name }}" class="h-full w-full object-cover">
                             @elseif($hasCard)
                                 <svg width="142" height="168" viewBox="0 0 142 168" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Foto Anggota">
                                     <path d="M12 168C14 130 36 112 71 112C106 112 128 130 130 168H12Z" fill="#1E2022"></path>
@@ -266,7 +271,7 @@
         @if ($hasUser && $hasCard)
             <!-- Circle menu. The orbs slide out from behind the card. -->
             <div class="rp-orb-layer" :class="manageOpen ? 'rp-orb-open' : ''">
-                <button type="button" class="rp-orb rp-orb-left" @click="panel = 'kartu'; manageOpen = false">
+                <button type="button" class="rp-orb rp-orb-left" @click="panel = 'kartu'; manageOpen = false; renewView = false; flipBack = false">
                     <span class="material-symbols-outlined" aria-hidden="true">badge</span>
                     <span>Kelola Kartu</span>
                 </button>
@@ -298,7 +303,7 @@
 
 <!-- Manage popup (screen center) -->
 <div x-cloak x-show="panel" class="fixed inset-0 z-50 flex items-center justify-center p-4">
-    <div x-show="panel" x-transition.opacity @click="panel = null" class="absolute inset-0 bg-[#0d0e10]/70" aria-hidden="true"></div>
+    <div x-show="panel" x-transition.opacity @click="panel = null; renewView = false; flipBack = false" class="absolute inset-0 bg-[#0d0e10]/70" aria-hidden="true"></div>
 
     <div x-show="panel" x-transition class="relative w-full max-w-md max-h-[85vh] overflow-y-auto bg-white border border-gray-200 shadow-xl">
         @if ($hasUser && $hasCard)
@@ -306,57 +311,97 @@
             <div x-show="panel === 'kartu'">
                 <div class="flex items-center justify-between px-6 py-4 bg-[#0d0e10] border-b-[3px] border-[#d93b1f]">
                     <h4 class="font-['Barlow_Condensed',sans-serif] font-extrabold uppercase tracking-wider text-white text-lg">Kelola Kartu</h4>
-                    <button type="button" @click="panel = null" class="w-8 h-8 flex items-center justify-center text-gray-300 hover:text-white" aria-label="Tutup">
+                    <button type="button" @click="panel = null; renewView = false; flipBack = false" class="w-8 h-8 flex items-center justify-center text-gray-300 hover:text-white" aria-label="Tutup">
                         <span class="material-symbols-outlined" aria-hidden="true">close</span>
                     </button>
                 </div>
-                <div class="p-6 space-y-6">
-                    <section>
-                        <h5 class="text-xs font-extrabold uppercase tracking-widest text-gray-900">Perpanjang Membership</h5>
-                        <div class="mt-3 border border-gray-200 divide-y divide-gray-200 text-sm">
-                            <div class="flex items-center justify-between px-4 py-2.5"><span class="text-gray-500">Nama</span><b class="text-gray-900">{{ $member->name }}</b></div>
-                            <div class="flex items-center justify-between px-4 py-2.5"><span class="text-gray-500">Nomor Member</span><b class="text-gray-900">{{ $member->member_code }}</b></div>
-                            <div class="flex items-center justify-between px-4 py-2.5"><span class="text-gray-500">Berlaku Hingga</span><b class="text-gray-900">{{ $cardDate($card->expired_at) }}</b></div>
+                <div class="p-6">
+                    <div class="rp-panel-flip-stage">
+                        {{-- Face 1: renewal summary, profile photo, signature.
+                            Flips in only on the way back from the payment face. --}}
+                        <div x-show="!renewView" class="rp-panel-face space-y-6" :class="flipBack ? 'rp-panel-flip-in' : ''">
+                            <section>
+                                <h5 class="text-xs font-extrabold uppercase tracking-widest text-gray-900">Perpanjang Membership</h5>
+                                <div class="mt-3 border border-gray-200 divide-y divide-gray-200 text-sm">
+                                    <div class="flex items-center justify-between px-4 py-2.5"><span class="text-gray-500">Nama</span><b class="text-gray-900">{{ $member->name }}</b></div>
+                                    <div class="flex items-center justify-between px-4 py-2.5"><span class="text-gray-500">Nomor Member</span><b class="text-gray-900">{{ $member->member_code }}</b></div>
+                                    <div class="flex items-center justify-between px-4 py-2.5"><span class="text-gray-500">Berlaku Hingga</span><b class="text-gray-900">{{ $cardDate($card->expired_at) }}</b></div>
+                                </div>
+                                @if ($isPengurus)
+                                    <button type="button" disabled aria-disabled="true" title="Benefit pengurus — membership diperpanjang otomatis oleh sistem" class="mt-3 w-full px-5 py-2.5 bg-[#0d0e10]/40 text-white/70 text-xs font-extrabold uppercase tracking-widest cursor-not-allowed flex items-center justify-center gap-2 select-none">
+                                        <span class="material-symbols-outlined text-sm" aria-hidden="true">autorenew</span>
+                                        Perpanjangan Otomatis
+                                    </button>
+                                    <p class="mt-2 text-[11px] text-center text-gray-500">Benefit pengurus — membership diperpanjang otomatis oleh sistem</p>
+                                @elseif ($pendingRenewal)
+                                    <p class="mt-3 border border-amber-300 bg-amber-50 px-4 py-2.5 text-xs font-semibold text-amber-700">
+                                        Bukti pembayaran terkirim — menunggu verifikasi pengurus.
+                                    </p>
+                                @else
+                                    <button type="button" @click="renewView = true" class="mt-3 w-full px-5 py-2.5 bg-[#0d0e10] text-white text-xs font-extrabold uppercase tracking-widest hover:bg-[#F96400] transition-colors">
+                                        Perpanjang 1 Tahun
+                                    </button>
+                                @endif
+                            </section>
+
+                            <section class="pt-5 border-t border-gray-200">
+                                <h5 class="text-xs font-extrabold uppercase tracking-widest text-gray-900">Foto Profil</h5>
+                                @if (auth()->user()->avatar_path)
+                                    <img src="{{ asset('storage/'.auth()->user()->avatar_path) }}" alt="Foto profil saat ini" class="mt-3 h-40 w-36 object-cover border border-gray-200">
+                                @endif
+                                <form method="POST" action="{{ route('profile.avatar') }}" enctype="multipart/form-data" class="mt-3 space-y-3">
+                                    @csrf
+                                    <input type="file" name="avatar" required
+                                           class="block w-full text-sm text-gray-600 file:mr-3 file:border-0 file:bg-[#0d0e10] file:px-4 file:py-2 file:text-xs file:font-bold file:uppercase file:tracking-widest file:text-white hover:file:bg-[#F96400]">
+                                    @error('avatar') <p class="text-xs font-semibold text-[#c93318]">{{ $message }}</p> @enderror
+                                    <button type="submit" class="w-full px-5 py-2.5 bg-[#0d0e10] text-white text-xs font-extrabold uppercase tracking-widest hover:bg-[#F96400] transition-colors">
+                                        Unggah Foto Profil
+                                    </button>
+                                </form>
+                            </section>
+
+                            <section class="pt-5 border-t border-gray-200">
+                                <h5 class="text-xs font-extrabold uppercase tracking-widest text-gray-900">Tanda Tangan</h5>
+                                @if ($member->signature_path)
+                                    <img src="{{ asset('storage/'.$member->signature_path) }}" alt="Tanda tangan saat ini" class="mt-3 h-12 object-contain border border-gray-200 px-3 py-1">
+                                @endif
+                                <form method="POST" action="{{ route('membership.signature') }}" enctype="multipart/form-data" class="mt-3 space-y-3">
+                                    @csrf
+                                    <input type="file" name="signature" required
+                                           class="block w-full text-sm text-gray-600 file:mr-3 file:border-0 file:bg-[#0d0e10] file:px-4 file:py-2 file:text-xs file:font-bold file:uppercase file:tracking-widest file:text-white hover:file:bg-[#F96400]">
+                                    @error('signature') <p class="text-xs font-semibold text-[#c93318]">{{ $message }}</p> @enderror
+                                    <button type="submit" class="w-full px-5 py-2.5 bg-[#0d0e10] text-white text-xs font-extrabold uppercase tracking-widest hover:bg-[#F96400] transition-colors">
+                                        Unggah Tanda Tangan
+                                    </button>
+                                </form>
+                            </section>
                         </div>
-                        <form method="POST" action="{{ route('membership.renew') }}" class="mt-3">
-                            @csrf
-                            <button type="submit" class="w-full px-5 py-2.5 bg-[#0d0e10] text-white text-xs font-extrabold uppercase tracking-widest hover:bg-[#F96400] transition-colors">
-                                Perpanjang 1 Tahun
-                            </button>
-                        </form>
-                    </section>
 
-                    <section class="pt-5 border-t border-gray-200">
-                        <h5 class="text-xs font-extrabold uppercase tracking-widest text-gray-900">Foto Kartu Member</h5>
-                        @if ($member->photo_path)
-                            <img src="{{ asset('storage/'.$member->photo_path) }}" alt="Foto saat ini" class="mt-3 h-40 w-36 object-cover border border-gray-200">
-                        @endif
-                        <form method="POST" action="{{ route('membership.photo') }}" enctype="multipart/form-data" class="mt-3 space-y-3">
-                            @csrf
-                            <input type="file" name="photo" required
-                                   class="block w-full text-sm text-gray-600 file:mr-3 file:border-0 file:bg-[#0d0e10] file:px-4 file:py-2 file:text-xs file:font-bold file:uppercase file:tracking-widest file:text-white hover:file:bg-[#F96400]">
-                            @error('photo') <p class="text-xs font-semibold text-[#c93318]">{{ $message }}</p> @enderror
-                            <button type="submit" class="w-full px-5 py-2.5 bg-[#0d0e10] text-white text-xs font-extrabold uppercase tracking-widest hover:bg-[#F96400] transition-colors">
-                                Unggah Foto
-                            </button>
-                        </form>
-                    </section>
-
-                    <section class="pt-5 border-t border-gray-200">
-                        <h5 class="text-xs font-extrabold uppercase tracking-widest text-gray-900">Tanda Tangan</h5>
-                        @if ($member->signature_path)
-                            <img src="{{ asset('storage/'.$member->signature_path) }}" alt="Tanda tangan saat ini" class="mt-3 h-12 object-contain border border-gray-200 px-3 py-1">
-                        @endif
-                        <form method="POST" action="{{ route('membership.signature') }}" enctype="multipart/form-data" class="mt-3 space-y-3">
-                            @csrf
-                            <input type="file" name="signature" required
-                                   class="block w-full text-sm text-gray-600 file:mr-3 file:border-0 file:bg-[#0d0e10] file:px-4 file:py-2 file:text-xs file:font-bold file:uppercase file:tracking-widest file:text-white hover:file:bg-[#F96400]">
-                            @error('signature') <p class="text-xs font-semibold text-[#c93318]">{{ $message }}</p> @enderror
-                            <button type="submit" class="w-full px-5 py-2.5 bg-[#0d0e10] text-white text-xs font-extrabold uppercase tracking-widest hover:bg-[#F96400] transition-colors">
-                                Unggah Tanda Tangan
-                            </button>
-                        </form>
-                    </section>
+                        {{-- Face 2: QRIS payment. Flips in like the card back, so the
+                            panel stays short instead of growing into a long scroll. --}}
+                        <div x-show="renewView" x-cloak class="rp-panel-face rp-panel-flip-in">
+                            <section>
+                                <h5 class="text-xs font-extrabold uppercase tracking-widest text-gray-900">Perpanjang Membership</h5>
+                                <div class="mt-3 flex flex-col items-center border border-gray-200 px-4 py-5">
+                                    <p class="text-xs font-extrabold uppercase tracking-widest text-gray-900">Bayar via QRIS</p>
+                                    <img src="{{ asset('assets/payment-qr.png') }}" alt="Kode QRIS pembayaran membership" class="mt-3 h-44 w-44 object-contain">
+                                    <p class="mt-3 text-center text-xs text-gray-500">Scan kode QRIS di aplikasi pembayaran Anda, lalu unggah bukti transaksi di bawah ini.</p>
+                                </div>
+                                <form method="POST" action="{{ route('membership.renewal-proof') }}" enctype="multipart/form-data" class="mt-3 space-y-3">
+                                    @csrf
+                                    <input type="file" name="proof" required
+                                           class="block w-full text-sm text-gray-600 file:mr-3 file:border-0 file:bg-[#0d0e10] file:px-4 file:py-2 file:text-xs file:font-bold file:uppercase file:tracking-widest file:text-white hover:file:bg-[#F96400]">
+                                    @error('proof') <p class="text-xs font-semibold text-[#c93318]">{{ $message }}</p> @enderror
+                                    <button type="submit" class="w-full px-5 py-2.5 bg-[#0d0e10] text-white text-xs font-extrabold uppercase tracking-widest hover:bg-[#F96400] transition-colors">
+                                        Kirim Bukti Pembayaran
+                                    </button>
+                                </form>
+                                <button type="button" @click="renewView = false; flipBack = true" class="mt-3 w-full px-5 py-2.5 border border-gray-300 text-gray-700 text-xs font-extrabold uppercase tracking-widest hover:border-[#0d0e10] hover:text-gray-900 transition-colors">
+                                    Kembali
+                                </button>
+                            </section>
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -364,7 +409,7 @@
             <div x-show="panel === 'profil'">
                 <div class="flex items-center justify-between px-6 py-4 bg-[#0d0e10] border-b-[3px] border-[#d93b1f]">
                     <h4 class="font-['Barlow_Condensed',sans-serif] font-extrabold uppercase tracking-wider text-white text-lg">Kelola Profil</h4>
-                    <button type="button" @click="panel = null" class="w-8 h-8 flex items-center justify-center text-gray-300 hover:text-white" aria-label="Tutup">
+                    <button type="button" @click="panel = null; renewView = false; flipBack = false" class="w-8 h-8 flex items-center justify-center text-gray-300 hover:text-white" aria-label="Tutup">
                         <span class="material-symbols-outlined" aria-hidden="true">close</span>
                     </button>
                 </div>

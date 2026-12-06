@@ -53,4 +53,9 @@ class Member extends Model
     {
         return $this->hasMany(MembershipCard::class);
     }
+
+    public function renewalRequests(): HasMany
+    {
+        return $this->hasMany(RenewalRequest::class);
+    }
 }

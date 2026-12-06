@@ -5,9 +5,12 @@ namespace Tests\Feature;
 use App\Models\Chapter;
 use App\Models\JoinRequest;
 use App\Models\Member;
+use App\Models\RenewalRequest;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Testing\File;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class MembershipFlowTest extends TestCase
@@ -336,9 +339,10 @@ class MembershipFlowTest extends TestCase
         $this->assertSame('RR-JKT-001', $member->fresh()->member_code);
     }
 
-    public function test_perpanjangan_menambah_satu_tahun_dari_masa_berlaku_aktif(): void
+    public function test_perpanjangan_menambah_satu_tahun_setelah_bukti_disetujui(): void
     {
         Carbon::setTestNow(Carbon::create(2026, 12, 5));
+        Storage::fake('public');
 
         $user = User::factory()->create(['role' => User::ROLE_MEMBER]);
         $member = Member::create([
@@ -357,12 +361,147 @@ class MembershipFlowTest extends TestCase
             'status' => 'active',
         ]);
 
+        // The rider uploads the QRIS payment proof. The card stays untouched
+        // until an admin verifies the payment.
         $this
             ->actingAs($user)
-            ->post('/dashboard/membership/renew')
+            ->post('/dashboard/membership/renewal', [
+                'proof' => File::fake()->createWithContent(
+                    'bukti.png',
+                    base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==')
+                ),
+            ])
+            ->assertRedirect(route('home').'#iuran');
+
+        $renewal = RenewalRequest::query()->firstOrFail();
+        $this->assertSame(RenewalRequest::STATUS_PENDING, $renewal->status);
+        $this->assertSame($member->id, $renewal->member_id);
+        $this->assertTrue(Storage::disk('public')->exists($renewal->proof_path));
+        $this->assertSame('2027-01-10', $member->fresh()->cards()->first()->expired_at->toDateString());
+
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+
+        $this
+            ->actingAs($admin)
+            ->post("/admin/renewals/{$renewal->id}/approve")
             ->assertRedirect();
 
         $this->assertSame('2028-01-10', $member->fresh()->cards()->first()->expired_at->toDateString());
+        $this->assertSame(RenewalRequest::STATUS_APPROVED, $renewal->fresh()->status);
+        $this->assertNotNull($renewal->fresh()->decided_at);
+    }
+
+    public function test_admin_menolak_perpanjangan_dengan_catatan_dan_kartu_tidak_berubah(): void
+    {
+        Carbon::setTestNow(Carbon::create(2026, 12, 5));
+
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $user = User::factory()->create(['role' => User::ROLE_MEMBER]);
+        $member = Member::create([
+            'user_id' => $user->id,
+            'chapter_id' => $this->chapter->id,
+            'name' => 'Andi Saputra',
+            'phone' => '0812-3456-7890',
+            'bike' => 'Classic 350',
+            'member_code' => 'RR-BDG-001',
+            'joined_at' => '2026-01-10',
+        ]);
+        $member->cards()->create([
+            'card_number' => 'RR-BDG-001',
+            'issued_at' => '2026-01-10',
+            'expired_at' => '2027-01-10',
+            'status' => 'active',
+        ]);
+        $renewal = RenewalRequest::create([
+            'member_id' => $member->id,
+            'proof_path' => 'renewals/contoh.png',
+            'status' => RenewalRequest::STATUS_PENDING,
+        ]);
+
+        $this
+            ->actingAs($admin)
+            ->post("/admin/renewals/{$renewal->id}/reject", ['note' => 'Bukti pembayaran tidak terbaca'])
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('renewal_requests', [
+            'id' => $renewal->id,
+            'status' => RenewalRequest::STATUS_REJECTED,
+            'note' => 'Bukti pembayaran tidak terbaca',
+        ]);
+        $this->assertSame('2027-01-10', $member->fresh()->cards()->first()->expired_at->toDateString());
+    }
+
+    public function test_member_tidak_bisa_mengajukan_perpanjangan_dua_kali(): void
+    {
+        Carbon::setTestNow(Carbon::create(2026, 12, 5));
+        Storage::fake('public');
+
+        $user = User::factory()->create(['role' => User::ROLE_MEMBER]);
+        $member = Member::create([
+            'user_id' => $user->id,
+            'chapter_id' => $this->chapter->id,
+            'name' => 'Andi Saputra',
+            'phone' => '0812-3456-7890',
+            'bike' => 'Classic 350',
+            'member_code' => 'RR-BDG-001',
+            'joined_at' => '2026-01-10',
+        ]);
+        $member->cards()->create([
+            'card_number' => 'RR-BDG-001',
+            'issued_at' => '2026-01-10',
+            'expired_at' => '2027-01-10',
+            'status' => 'active',
+        ]);
+        RenewalRequest::create([
+            'member_id' => $member->id,
+            'proof_path' => 'renewals/lama.png',
+            'status' => RenewalRequest::STATUS_PENDING,
+        ]);
+
+        $this
+            ->actingAs($user)
+            ->post('/dashboard/membership/renewal', [
+                'proof' => File::fake()->createWithContent(
+                    'bukti.png',
+                    base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==')
+                ),
+            ])
+            ->assertSessionHas('error');
+
+        $this->assertDatabaseCount('renewal_requests', 1);
+    }
+
+    public function test_admin_melihat_antrian_perpanjangan_di_halaman_approval(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $user = User::factory()->create(['role' => User::ROLE_MEMBER]);
+        $member = Member::create([
+            'user_id' => $user->id,
+            'chapter_id' => $this->chapter->id,
+            'name' => 'Andi Saputra',
+            'phone' => '0812-3456-7890',
+            'bike' => 'Classic 350',
+            'member_code' => 'RR-BDG-001',
+            'joined_at' => '2026-01-10',
+        ]);
+        $member->cards()->create([
+            'card_number' => 'RR-BDG-001',
+            'issued_at' => '2026-01-10',
+            'expired_at' => '2027-01-10',
+            'status' => 'active',
+        ]);
+        RenewalRequest::create([
+            'member_id' => $member->id,
+            'proof_path' => 'renewals/contoh.png',
+            'status' => RenewalRequest::STATUS_PENDING,
+        ]);
+
+        $this
+            ->actingAs($admin)
+            ->get('/admin/approvals')
+            ->assertOk()
+            ->assertSee('RR-BDG-001')
+            ->assertSee('Perpanjangan Membership');
     }
 
     public function test_tamu_tidak_bisa_mengaktivasi_rider_pass(): void

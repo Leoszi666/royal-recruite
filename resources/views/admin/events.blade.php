@@ -36,7 +36,6 @@
                                 'meeting_point' => $event->meeting_point,
                                 'location' => $event->location,
                                 'maps_url' => $event->maps_url,
-                                'image_path' => $event->image_path,
                                 'description' => $event->description,
                                 'is_published' => $event->is_published,
                             ];
@@ -85,7 +84,7 @@
 
                                 <div class="flex flex-col gap-gutter-sm pt-gutter-sm border-t border-outline-variant">
                                     <div class="grid grid-cols-2 gap-gutter-sm">
-                                        <button type="button" @click="openEdit(@json($editPayload))"
+                                        <button type="button" @click="openEdit(@js($editPayload))"
                                                 class="px-3 py-2 bg-surface border border-outline-variant text-gray-900 font-label text-label-sm uppercase hover:bg-secondary hover:text-on-secondary transition-colors flex items-center justify-center gap-gutter-xs">
                                             <span class="material-symbols-outlined text-title-md" aria-hidden="true">edit</span>
                                             <span>Edit</span>
@@ -182,22 +181,10 @@
                                 </div>
                             </div>
 
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
-                                <div>
-                                    <label class="block font-label text-label-sm uppercase text-gray-500 mb-1">Subjudul</label>
-                                    <input x-model="form.subtitle" type="text" name="subtitle" placeholder="CHAPTER BANDUNG"
-                                           class="w-full px-3 py-2 bg-surface-container-low border border-outline-variant font-body text-body-md text-gray-900 focus:border-[#F96400] focus:ring-0">
-                                </div>
-                                <div>
-                                    <label class="block font-label text-label-sm uppercase text-gray-500 mb-1">Foto Kartu</label>
-                                    <select x-model="form.image_path" name="image_path"
-                                            class="w-full px-3 py-2 bg-surface-container-low border border-outline-variant font-body text-body-md text-gray-900 focus:border-[#F96400] focus:ring-0">
-                                        <option value="">— Tanpa foto —</option>
-                                        @foreach ($imageOptions as $path => $label)
-                                            <option value="{{ $path }}">{{ $label }}</option>
-                                        @endforeach
-                                    </select>
-                                </div>
+                            <div>
+                                <label class="block font-label text-label-sm uppercase text-gray-500 mb-1">Subjudul</label>
+                                <input x-model="form.subtitle" type="text" name="subtitle" placeholder="CHAPTER BANDUNG"
+                                       class="w-full px-3 py-2 bg-surface-container-low border border-outline-variant font-body text-body-md text-gray-900 focus:border-[#F96400] focus:ring-0">
                             </div>
 
                             <div>
@@ -255,7 +242,6 @@
                 meeting_point: '',
                 location: '',
                 maps_url: '',
-                image_path: '',
                 description: '',
                 is_published: true,
             });

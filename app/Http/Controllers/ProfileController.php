@@ -7,6 +7,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class ProfileController extends Controller
@@ -44,6 +45,35 @@ class ProfileController extends Controller
         }
 
         return Redirect::back()->with('status', 'Profil berhasil diperbarui.');
+    }
+
+    /**
+     * Update the user's profile photo (avatar).
+     */
+    public function updateAvatar(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'avatar' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+        ], [
+            'avatar.required' => 'Pilih berkas foto terlebih dahulu.',
+            'avatar.image' => 'Berkas harus berupa gambar.',
+            'avatar.mimes' => 'Foto harus berupa JPG, PNG, atau WEBP.',
+            'avatar.max' => 'Ukuran foto maksimal 2 MB.',
+        ]);
+
+        $user = $request->user();
+
+        if ($user->avatar_path) {
+            Storage::disk('public')->delete($user->avatar_path);
+        }
+
+        $user->avatar_path = $request->file('avatar')->store('avatars', 'public');
+        $user->save();
+
+        return redirect()
+            ->to(route('home').'#iuran')
+            ->with('status', 'Foto profil diperbarui.')
+            ->with('card-updated', true);
     }
 
     /**

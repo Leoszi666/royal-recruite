@@ -12,7 +12,6 @@ class DatabaseSeeder extends Seeder
             ChapterSeeder::class,
             UserAndMemberSeeder::class,
             EventSeeder::class,
-            HeroSlideSeeder::class,
             AnnouncementSeeder::class,
             ForumSeeder::class,
         ]);

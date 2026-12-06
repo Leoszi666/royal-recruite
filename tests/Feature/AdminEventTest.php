@@ -30,7 +30,6 @@ class AdminEventTest extends TestCase
             'meeting_point' => 'Tikum Uji F5',
             'location' => 'Lembang, Bandung',
             'maps_url' => null,
-            'image_path' => 'assets/himalayan.jpg',
             'description' => 'Deskripsi uji coba F5.',
             'is_published' => true,
         ];
@@ -61,6 +60,16 @@ class AdminEventTest extends TestCase
         $response->assertOk();
         $response->assertSee('Sunmori Dago – Ciater');
         $response->assertSee('Rides & Events');
+
+        // The edit button payload must be attribute-safe JSON.parse('...') —
+        // raw JSON braces inside the @click attribute break the Alpine binding.
+        preg_match_all('/@click="([^"]*)"/', $response->getContent(), $matches);
+        $editClicks = array_filter($matches[1], fn (string $click) => str_contains($click, 'openEdit('));
+        $this->assertNotEmpty($editClicks);
+        foreach ($editClicks as $click) {
+            $this->assertStringContainsString('JSON.parse(', $click);
+            $this->assertStringNotContainsString('{"', $click);
+        }
     }
 
     public function test_admin_dapat_membuat_event_baru(): void
@@ -94,6 +103,8 @@ class AdminEventTest extends TestCase
             'title' => 'Sunmori Dago – Ciater (Edit)',
             'vol_number' => 12,
         ]);
+        // The admin form no longer sends image_path. An edit keeps the current photo.
+        $this->assertSame('assets/classic-chrome-d.jpg', $event->fresh()->image_path);
     }
 
     public function test_admin_dapat_menghapus_event(): void

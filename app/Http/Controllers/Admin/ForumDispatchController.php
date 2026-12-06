@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Announcement;
 use App\Models\ForumPost;
+use App\Models\MemberNotice;
 use Illuminate\Http\Request;
 
 class ForumDispatchController extends Controller
@@ -55,7 +56,19 @@ class ForumDispatchController extends Controller
     public function destroy(ForumPost $post)
     {
         $title = $post->title;
+        $authorId = $post->user_id;
+
         $post->delete();
+
+        // Tell the author their post is gone. Self-deletion needs no notice.
+        if ($authorId !== null && $authorId !== auth()->id()) {
+            MemberNotice::create([
+                'user_id' => $authorId,
+                'type' => MemberNotice::TYPE_FORUM_POST_DELETED,
+                'title' => 'Post Forum Dihapus',
+                'body' => 'Post "'.$title.'" Anda dihapus dari forum oleh pengurus.',
+            ]);
+        }
 
         return redirect()
             ->route('admin.forum.index')

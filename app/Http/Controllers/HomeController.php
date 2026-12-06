@@ -6,8 +6,10 @@ use App\Models\Chapter;
 use App\Models\Event;
 use App\Models\ForumComment;
 use App\Models\ForumPost;
-use App\Models\HeroSlide;
 use App\Models\Member;
+use App\Models\MemberNotice;
+use App\Models\MembershipCard;
+use App\Models\RenewalRequest;
 use App\Models\User;
 use App\Models\Vote;
 use Illuminate\Http\Request;
@@ -16,11 +18,8 @@ class HomeController extends Controller
 {
     public function index(Request $request)
     {
-        $heroSlides = HeroSlide::query()
-            ->where('is_active', true)
-            ->orderBy('sort_order')
-            ->get()
-            ->whenEmpty(fn () => $this->fallbackHeroSlides());
+        $heroSlides = collect(config('royalrecruite.hero_slides'))
+            ->map(fn (array $slide) => (object) $slide);
 
         $chapters = Chapter::query()
             ->where('is_active', true)
@@ -56,7 +55,11 @@ class HomeController extends Controller
 
         $user = $request->user();
         $member = $user?->member()->with('chapter')->first();
+        $this->autoRenewPengurus($user, $member);
         $card = $member?->cards()->orderByDesc('id')->first();
+        $pendingRenewal = $member?->renewalRequests()
+            ->where('status', RenewalRequest::STATUS_PENDING)
+            ->first();
 
         $forumPosts = ForumPost::query()
             ->with(['user', 'chapter'])
@@ -100,9 +103,46 @@ class HomeController extends Controller
             'nextEvent' => $nextEvent,
             'member' => $member,
             'card' => $card,
+            'pendingRenewal' => $pendingRenewal,
             'bikeModels' => config('royalrecruite.bike_models'),
             'forumPosts' => $forumPosts,
         ]);
+    }
+
+    /**
+     * Pengurus benefit: their card renews itself. Whenever the latest card
+     * expires within a month (or has already lapsed), the system extends it
+     * by one year and drops a notice — no payment proof needed.
+     */
+    private function autoRenewPengurus(?User $user, ?Member $member): void
+    {
+        if (! $user?->isAdmin() || ! $member) {
+            return;
+        }
+
+        $card = $member->cards()->orderByDesc('id')->first();
+
+        if (! $card || $card->expired_at->gt(now()->addMonth())) {
+            return;
+        }
+
+        // Same base rule as the manual renewal: a still valid card extends
+        // from its own expiry date, a lapsed one starts from today.
+        $base = $card->expired_at->isFuture() ? $card->expired_at : now();
+
+        $card->update([
+            'expired_at' => $base->copy()->addYear(),
+            'status' => MembershipCard::STATUS_ACTIVE,
+        ]);
+
+        if ($member->user_id) {
+            MemberNotice::create([
+                'user_id' => $member->user_id,
+                'type' => MemberNotice::TYPE_RENEWAL_AUTO,
+                'title' => 'Perpanjangan Otomatis',
+                'body' => 'Membership '.$member->member_code.' diperpanjang otomatis hingga '.$card->expired_at->translatedFormat('d F Y').'. Terima kasih atas dedikasi Anda sebagai pengurus.',
+            ]);
+        }
     }
 
     /**
@@ -135,28 +175,4 @@ class HomeController extends Controller
             ->all();
     }
 
-    /**
-     * Fallback hero slides. The system uses this list when the hero_slides
-     * table has no data.
-     */
-    private function fallbackHeroSlides()
-    {
-        return collect([
-            new HeroSlide([
-                'image_path' => 'assets/moto-himalayan-batch1-and-2.jpg',
-                'title' => 'PURE RIDING NUSANTARA',
-                'description' => 'Wadah kebersamaan pengendara Royal Enfield lintas kota di Indonesia. Berbagi rute touring, merawat persaudaraan, dan berkendara tanpa sekat dari barat hingga timur Nusantara.',
-            ]),
-            new HeroSlide([
-                'image_path' => 'assets/hero_sliding_banner_enhanced_16_9.jpeg',
-                'title' => 'RIDE THE LONG WAY',
-                'description' => 'Rute touring panjang lintas pulau — komunitas siap mengawal, dari Sabang sampai Papua.',
-            ]),
-            new HeroSlide([
-                'image_path' => 'assets/adventure-thumbnail.jpg',
-                'title' => 'BROTHERHOOD ON TWO WHEELS',
-                'description' => 'Persaudaraan di atas dua roda — kopdar, sunmori, dan touring bersama se-Indonesia.',
-            ]),
-        ]);
-    }
 }

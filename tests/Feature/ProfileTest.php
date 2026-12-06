@@ -4,6 +4,8 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Testing\File;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class ProfileTest extends TestCase
@@ -61,6 +63,30 @@ class ProfileTest extends TestCase
             ->assertRedirect('/');
 
         $this->assertNotNull($user->refresh()->email_verified_at);
+    }
+
+    public function test_profile_photo_can_be_uploaded(): void
+    {
+        $user = User::factory()->create();
+
+        // A minimal valid 1x1 PNG. The test box has no GD for File::image().
+        $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==');
+
+        $response = $this
+            ->actingAs($user)
+            ->post('/dashboard/profile/avatar', [
+                'avatar' => File::fake()->createWithContent('avatar.png', $png),
+            ]);
+
+        $response
+            ->assertSessionHasNoErrors()
+            ->assertRedirect(route('home').'#iuran');
+
+        $user->refresh();
+
+        $this->assertNotNull($user->avatar_path);
+        $this->assertStringStartsWith('avatars/', $user->avatar_path);
+        $this->assertFileExists(Storage::disk('public')->path($user->avatar_path));
     }
 
     public function test_user_can_delete_their_account(): void

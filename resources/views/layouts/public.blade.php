@@ -43,12 +43,14 @@
                 </a>
 
                 <div class="hidden lg:flex items-center gap-gutter-sm">
-                    <button @click="notifOpen = true" class="relative w-10 h-10 bg-surface border border-outline-variant flex items-center justify-center text-on-surface hover:border-primary transition-colors" aria-label="Buka Kabar Komunitas">
-                        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">notifications</span>
-                        @unless($announcements->isEmpty())
-                            <span class="absolute top-1.5 right-1.5 w-2 h-2 bg-primary"></span>
-                        @endunless
-                    </button>
+                    @auth
+                        <button @click="notifOpen = true" class="relative w-10 h-10 bg-surface border border-outline-variant flex items-center justify-center text-on-surface hover:border-primary transition-colors" aria-label="Buka Kabar Komunitas">
+                            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">notifications</span>
+                            @unless($announcements->isEmpty())
+                                <span class="absolute top-1.5 right-1.5 w-2 h-2 bg-primary"></span>
+                            @endunless
+                        </button>
+                    @endauth
                     @auth
                         @if(auth()->user()->isAdmin())
                             <a href="{{ route('admin.approvals.index') }}" class="px-5 py-2.5 bg-surface border border-outline-variant text-on-surface font-label text-label-lg uppercase hover:border-primary transition-colors">Panel Admin</a>
@@ -135,7 +137,8 @@
         </nav>
     </aside>
 
-    <!-- Community news drawer -->
+    <!-- Community news drawer — member only -->
+    @auth
     <div x-show="notifOpen" x-cloak @click="notifOpen = false" class="fixed inset-0 z-40 bg-secondary/45" aria-hidden="true"></div>
     <aside x-cloak :class="notifOpen ? '' : 'translate-x-full'" class="fixed top-0 right-0 z-50 h-full w-80 max-w-full bg-surface border-l border-outline-variant transition-transform duration-surface-enter flex flex-col" aria-label="Kabar Komunitas">
         <div class="flex items-center justify-between p-gutter-md border-b border-outline-variant">
@@ -145,6 +148,26 @@
             </button>
         </div>
         <div class="flex-1 overflow-y-auto divide-y divide-outline-variant">
+            @foreach($notices as $notice)
+                <div class="p-gutter-md hover:bg-surface-container-low transition-colors">
+                    <div class="flex items-center gap-gutter-sm">
+                        <span class="material-symbols-outlined text-title-md text-primary shrink-0" aria-hidden="true">
+                            {{ match ($notice->type) {
+                                \App\Models\MemberNotice::TYPE_RENEWAL_APPROVED => 'check_circle',
+                                \App\Models\MemberNotice::TYPE_RENEWAL_REJECTED => 'cancel',
+                                \App\Models\MemberNotice::TYPE_RENEWAL_AUTO => 'autorenew',
+                                \App\Models\MemberNotice::TYPE_FORUM_POST_DELETED => 'delete',
+                                default => 'notifications',
+                            } }}
+                        </span>
+                        <h4 class="font-title text-label-lg text-on-surface">{{ $notice->title }}</h4>
+                    </div>
+                    <p class="font-body text-body-md text-on-surface-variant mt-1 pl-4">{{ $notice->body }}</p>
+                    <div class="font-label text-label-sm text-outline mt-2 pl-4">
+                        {{ $notice->created_at->locale('id')->diffForHumans() }}
+                    </div>
+                </div>
+            @endforeach
             @forelse($announcements as $announcement)
                 <div class="p-gutter-md hover:bg-surface-container-low transition-colors">
                     <div class="flex items-center gap-gutter-sm">
@@ -157,9 +180,12 @@
                     </div>
                 </div>
             @empty
-                <p class="p-gutter-md font-body text-body-md text-on-surface-variant">Belum ada kabar komunitas.</p>
+                @if ($notices->isEmpty())
+                    <p class="p-gutter-md font-body text-body-md text-on-surface-variant">Belum ada kabar komunitas.</p>
+                @endif
             @endforelse
         </div>
     </aside>
+    @endauth
 </body>
 </html>

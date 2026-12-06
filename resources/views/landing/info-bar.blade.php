@@ -22,7 +22,7 @@
                 <a href="#kegiatan" class="next-ride-link">
                     <div class="next-ride-left">
                         <div class="next-ride-thumb">
-                            <img src="{{ asset($nextEvent->image_path) }}" alt="{{ $nextEvent->title }}" />
+                            <img src="{{ asset($nextEvent->image_path ?? 'assets/classic-chrome-d.jpg') }}" alt="{{ $nextEvent->title }}" />
                         </div>
                         <div class="next-ride-meta">
                             <div class="next-ride-kicker">Next Sunmori</div>

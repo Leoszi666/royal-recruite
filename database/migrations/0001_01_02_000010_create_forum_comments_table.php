@@ -14,7 +14,6 @@ return new class extends Migration
             $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
             $table->foreignId('parent_id')->nullable()->constrained('forum_comments')->nullOnDelete();
             $table->text('body');
-            $table->unsignedInteger('upvotes')->default(0);
             $table->boolean('is_edited')->default(false);
             $table->timestamps();
             $table->softDeletes();

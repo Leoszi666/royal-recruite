@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\ActivateMembershipRequest;
 use App\Models\Chapter;
 use App\Models\MembershipCard;
+use App\Models\RenewalRequest;
 use App\Support\RrCodes;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -53,55 +54,50 @@ class MembershipController extends Controller
             ->with('status', 'Rider Pass berhasil diaktifkan! Nomor member Anda '.$member->member_code.'.');
     }
 
-    public function renew(Request $request)
+    public function requestRenewal(Request $request)
     {
-        $member = $request->user()->member;
-
-        $card = $member?->cards()->orderByDesc('id')->first();
-
-        if (! $card) {
-            return back()->with('error', 'Aktifkan Rider Pass terlebih dahulu.');
+        // Pengurus benefit: renewal runs automatically — no proof needed.
+        if ($request->user()->isAdmin()) {
+            return back()->with('error', 'Perpanjangan pengurus diproses otomatis oleh sistem.');
         }
 
-        // Renewal adds one year to the current expiry date.
-        // An expired card starts its new term from today.
-        $base = $card->expired_at->isFuture() ? $card->expired_at : now();
-
-        $card->update([
-            'expired_at' => $base->copy()->addYear(),
-            'status' => MembershipCard::STATUS_ACTIVE,
-        ]);
-
-        return redirect()
-            ->to(route('home').'#iuran')
-            ->with('status', 'Membership diperpanjang hingga '.$card->expired_at->translatedFormat('d F Y').'.')
-            ->with('card-updated', true);
-    }
-
-    public function updatePhoto(Request $request)
-    {
         $member = $request->user()->member;
 
         if (! $member) {
             return back()->with('error', 'Profil keanggotaan Anda belum dibuat oleh pengurus.');
         }
 
+        if (! $member->cards()->exists()) {
+            return back()->with('error', 'Aktifkan Rider Pass terlebih dahulu.');
+        }
+
+        $hasPending = RenewalRequest::query()
+            ->where('member_id', $member->id)
+            ->where('status', RenewalRequest::STATUS_PENDING)
+            ->exists();
+
+        if ($hasPending) {
+            return back()->with('error', 'Masih ada pengajuan perpanjangan yang menunggu verifikasi pengurus.');
+        }
+
         $request->validate([
-            'photo' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'proof' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ], [
-            'photo.required' => 'Pilih berkas foto terlebih dahulu.',
-            'photo.image' => 'Berkas harus berupa gambar.',
-            'photo.mimes' => 'Foto harus berupa JPG, PNG, atau WEBP.',
-            'photo.max' => 'Ukuran foto maksimal 2 MB.',
+            'proof.required' => 'Unggah bukti pembayaran terlebih dahulu.',
+            'proof.image' => 'Bukti pembayaran harus berupa gambar.',
+            'proof.mimes' => 'Bukti pembayaran harus berupa JPG, PNG, atau WEBP.',
+            'proof.max' => 'Ukuran berkas maksimal 2 MB.',
         ]);
 
-        $member->photo_path = $this->storeReplacement($request, 'photo', $member->photo_path, 'members/photos');
-        $member->save();
+        RenewalRequest::create([
+            'member_id' => $member->id,
+            'proof_path' => $request->file('proof')->store('renewals', 'public'),
+            'status' => RenewalRequest::STATUS_PENDING,
+        ]);
 
         return redirect()
             ->to(route('home').'#iuran')
-            ->with('status', 'Foto kartu member diperbarui.')
-            ->with('card-updated', true);
+            ->with('status', 'Bukti pembayaran terkirim — menunggu verifikasi pengurus.');
     }
 
     public function updateSignature(Request $request)

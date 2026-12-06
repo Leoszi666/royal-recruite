@@ -21,7 +21,6 @@ return new class extends Migration
             $table->boolean('is_pinned')->default(false);
             $table->boolean('is_flagged')->default(false);
             $table->text('official_reply')->nullable();
-            $table->unsignedBigInteger('views')->default(0);
             $table->timestamps();
             $table->softDeletes();
         });

@@ -3,9 +3,9 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\MorphTo;
 
+// Polymorphic vote row. The counter lives on the voted model
+// (forum_posts.upvotes); this table only stores who voted what.
 class Vote extends Model
 {
     protected $fillable = [
@@ -14,14 +14,4 @@ class Vote extends Model
         'votable_type',
         'value',
     ];
-
-    public function user(): BelongsTo
-    {
-        return $this->belongsTo(User::class);
-    }
-
-    public function votable(): MorphTo
-    {
-        return $this->morphTo();
-    }
 }

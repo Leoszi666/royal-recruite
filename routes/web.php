@@ -20,9 +20,9 @@ Route::post('/join-request', [JoinRequestController::class, 'store'])->middlewar
 Route::middleware(['auth', 'verified'])->group(function () {
     // Rider Pass — activation needs a signed in account.
     Route::post('/rider-pass/activate', [MembershipController::class, 'activate'])->name('membership.activate');
-    Route::post('/dashboard/membership/renew', [MembershipController::class, 'renew'])->name('membership.renew');
-    Route::post('/dashboard/membership/photo', [MembershipController::class, 'updatePhoto'])->name('membership.photo');
+    Route::post('/dashboard/membership/renewal', [MembershipController::class, 'requestRenewal'])->name('membership.renewal-proof');
     Route::post('/dashboard/membership/signature', [MembershipController::class, 'updateSignature'])->name('membership.signature');
+    Route::post('/dashboard/profile/avatar', [ProfileController::class, 'updateAvatar'])->name('profile.avatar');
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
@@ -42,6 +42,8 @@ Route::middleware(['auth', 'verified', 'admin'])->prefix('admin')->name('admin.'
     Route::get('/approvals', [ApprovalController::class, 'index'])->name('approvals.index');
     Route::post('/join-requests/{joinRequest}/approve', [ApprovalController::class, 'approve'])->name('approvals.approve');
     Route::post('/join-requests/{joinRequest}/reject', [ApprovalController::class, 'reject'])->name('approvals.reject');
+    Route::post('/renewals/{renewal}/approve', [ApprovalController::class, 'approveRenewal'])->name('renewals.approve');
+    Route::post('/renewals/{renewal}/reject', [ApprovalController::class, 'rejectRenewal'])->name('renewals.reject');
 
     Route::get('/riders', [RiderController::class, 'index'])->name('riders.index');
     Route::post('/riders/{member}/account', [RiderController::class, 'storeAccount'])->name('riders.account');

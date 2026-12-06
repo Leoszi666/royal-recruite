@@ -12,14 +12,13 @@ return new class extends Migration
             $table->string('role')->default('guest')->index();
             $table->string('phone', 32)->nullable();
             $table->string('avatar_path')->nullable();
-            $table->string('signature_path')->nullable();
         });
     }
 
     public function down(): void
     {
         Schema::table('users', function (Blueprint $table) {
-            $table->dropColumn(['role', 'phone', 'avatar_path', 'signature_path']);
+            $table->dropColumn(['role', 'phone', 'avatar_path']);
         });
     }
 };

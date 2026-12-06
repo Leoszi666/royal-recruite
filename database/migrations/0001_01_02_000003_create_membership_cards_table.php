@@ -15,7 +15,6 @@ return new class extends Migration
             $table->date('issued_at');
             $table->date('expired_at');
             $table->string('status')->default('pending');
-            $table->text('note')->nullable();
             $table->timestamps();
         });
     }

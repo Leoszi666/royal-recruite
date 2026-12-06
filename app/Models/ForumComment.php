@@ -23,11 +23,6 @@ class ForumComment extends Model
         'is_edited' => 'boolean',
     ];
 
-    public function post(): BelongsTo
-    {
-        return $this->belongsTo(ForumPost::class, 'forum_post_id');
-    }
-
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

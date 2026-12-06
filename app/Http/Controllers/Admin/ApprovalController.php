@@ -5,6 +5,9 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\JoinRequest;
 use App\Models\Member;
+use App\Models\MemberNotice;
+use App\Models\MembershipCard;
+use App\Models\RenewalRequest;
 use App\Models\User;
 use App\Support\RrCodes;
 use Illuminate\Http\Request;
@@ -21,6 +24,16 @@ class ApprovalController extends Controller
                 ->get(),
             'decided' => JoinRequest::with('chapter')
                 ->whereIn('status', [JoinRequest::STATUS_APPROVED, JoinRequest::STATUS_REJECTED])
+                ->orderByDesc('decided_at')
+                ->get(),
+            'pendingRenewals' => RenewalRequest::query()
+                ->with(['member.chapter', 'member.cards'])
+                ->where('status', RenewalRequest::STATUS_PENDING)
+                ->orderBy('created_at')
+                ->get(),
+            'decidedRenewals' => RenewalRequest::query()
+                ->with(['member.chapter', 'member.cards'])
+                ->whereIn('status', [RenewalRequest::STATUS_APPROVED, RenewalRequest::STATUS_REJECTED])
                 ->orderByDesc('decided_at')
                 ->get(),
         ]);
@@ -95,5 +108,79 @@ class ApprovalController extends Controller
         });
 
         return back()->with('status', 'Pengajuan '.$joinRequest->request_code.' ditolak.');
+    }
+
+    public function approveRenewal(Request $request, RenewalRequest $renewal)
+    {
+        if ($renewal->status !== RenewalRequest::STATUS_PENDING) {
+            return back()->with('error', 'Pengajuan perpanjangan sudah diputuskan.');
+        }
+
+        $member = $renewal->member;
+        $card = $member->cards()->orderByDesc('id')->first();
+
+        if (! $card) {
+            return back()->with('error', 'Rider Pass untuk '.$member->member_code.' belum ada — aktifkan dulu lewat menu Riders.');
+        }
+
+        // Approval adds one year to the current expiry date.
+        // An expired card starts its new term from today.
+        $expiredAt = DB::transaction(function () use ($renewal, $card) {
+            $base = $card->expired_at->isFuture() ? $card->expired_at : now();
+
+            $card->update([
+                'expired_at' => $base->copy()->addYear(),
+                'status' => MembershipCard::STATUS_ACTIVE,
+            ]);
+
+            $renewal->update([
+                'status' => RenewalRequest::STATUS_APPROVED,
+                'decided_at' => now(),
+            ]);
+
+            return $card->expired_at;
+        });
+
+        if ($member->user_id) {
+            MemberNotice::create([
+                'user_id' => $member->user_id,
+                'type' => MemberNotice::TYPE_RENEWAL_APPROVED,
+                'title' => 'Perpanjangan Disetujui',
+                'body' => 'Membership '.$member->member_code.' diperpanjang hingga '.$expiredAt->translatedFormat('d F Y').'. Rider Pass Anda kini aktif.',
+            ]);
+        }
+
+        return back()->with('status', 'Perpanjangan membership '.$member->member_code.' disetujui — berlaku hingga '.$card->expired_at->translatedFormat('d F Y').'.');
+    }
+
+    public function rejectRenewal(Request $request, RenewalRequest $renewal)
+    {
+        if ($renewal->status !== RenewalRequest::STATUS_PENDING) {
+            return back()->with('error', 'Pengajuan perpanjangan sudah diputuskan.');
+        }
+
+        $validated = $request->validate([
+            'note' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        $renewal->update([
+            'status' => RenewalRequest::STATUS_REJECTED,
+            'decided_at' => now(),
+            'note' => $validated['note'] ?? null,
+        ]);
+
+        $member = $renewal->member;
+
+        if ($member->user_id) {
+            MemberNotice::create([
+                'user_id' => $member->user_id,
+                'type' => MemberNotice::TYPE_RENEWAL_REJECTED,
+                'title' => 'Perpanjangan Ditolak',
+                'body' => 'Pengajuan perpanjangan untuk '.$member->member_code.' ditolak.'
+                    .(isset($validated['note']) ? ' Alasan: '.$validated['note'] : ''),
+            ]);
+        }
+
+        return back()->with('status', 'Pengajuan perpanjangan '.$renewal->member->member_code.' ditolak.');
     }
 }

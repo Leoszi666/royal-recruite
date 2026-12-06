@@ -1,5 +1,5 @@
-{{-- Hero slider: slides from the hero_slides table. Crossfade. Auto advance 6 seconds. --}}
-{{-- Var: $heroSlides (Collection<HeroSlide>, never empty from HomeController) --}}
+{{-- Hero slider: slides from config royalrecruite.hero_slides. Crossfade. Auto advance 6 seconds. --}}
+{{-- Var: $heroSlides (Collection<object> with image_path, title, description) --}}
 <section
     class="relative"
     x-data="{
