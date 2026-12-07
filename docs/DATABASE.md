@@ -78,7 +78,6 @@ erDiagram
         string code "unik, cth BDG"
         string name "unik, cth Bandung"
         string city
-        string region
         string basecamp
         boolean is_active
     }
@@ -267,6 +266,24 @@ Kolom nullable ber-FK:
 - `users.email`, `chapters.code`, `chapters.name`, `members.member_code`
 - `votes (user_id, votable_id, votable_type)` — satu user satu vote per objek (upvote/downvote/toggle).
 
+### 4.1 Index performa
+
+Migration `..._000016_optimize_database_performance` menambahkan index untuk semua pola filter/sort yang dipakai query aplikasi, sehingga listing dan lookup tidak full-scan saat data tumbuh:
+
+| Tabel | Index | Query yang dilindungi |
+| --- | --- | --- |
+| `members` | `chapter_id` | Listing rider per chapter + validasi kuota jabatan |
+| `membership_cards` | `member_id` | Lookup kartu aktif/terakhir per member (home, aktivasi, renewal). Index `card_number` lama dihapus — kolom itu tidak pernah dipakai filter |
+| `join_requests` | `chapter_id`, `(status, submitted_at)` | Panel approval (pending → order submitted_at) + cascade delete per chapter |
+| `registration_payments` | `(member_id, status)`, `(status, created_at)` | Cek iuran pending per member (tiap load home) + panel approval admin |
+| `renewal_requests` | `(member_id, status)`, `(status, created_at)` | Sama seperti di atas — gerbang perpanjangan |
+| `member_notices` | `user_id` | "Kabar Komunitas" per user |
+| `events` | `chapter_id`, `(is_published, event_date)` | Landing rides: agenda terpublish per chapter, urut tanggal |
+| `forum_posts` | `chapter_id`, `upvotes` | Forum per chapter + sort `ORDER BY upvotes DESC` |
+| `forum_comments` | `forum_post_id`, `parent_id` | `withCount(allComments)` + thread balasan (`parent_id` self-ref) |
+
+`votes` tidak butuh index tambahan: `morphs('votable')` sudah membuat index `(votable_type, votable_id)` dan unique `(user_id, votable_id, votable_type)` mencakup sisa polanya. `announcements` sengaja tanpa index tambahan — tabelnya kecil dan tidak pernah difilter.
+
 ---
 
 ## 5. Keputusan Desain
@@ -299,13 +316,13 @@ Operasi yang menyentuh lebih dari satu tabel selalu dibungkus `DB::transaction`:
 | Vote forum                            | `votes` + `forum_posts.upvotes`                 | `ForumPostController::vote` |
 
 ### 5.5 Kolom yang dihapus dari desain awal
-Beberapa kolom hasil iterasi awal tidak dipakai fitur mana pun dan sudah dibuang dari migration agar skema hanya memuat data yang benar-benar dipakai: `users.signature_path`, `membership_cards.note`, `forum_posts.views`, `forum_comments.upvotes`. Kolom serupa di tabel lain tetap dipakai dan dipertahankan: `members.signature_path` (unggahan tanda tangan di panel Kelola Kartu, tampil di RIDER PASS), `join_requests.note` dan `renewal_requests.note` (catatan keputusan admin).
+Beberapa kolom hasil iterasi awal tidak dipakai fitur mana pun dan sudah dibuang dari migration agar skema hanya memuat data yang benar-benar dipakai: `users.signature_path`, `membership_cards.note`, `forum_posts.views`, `forum_comments.upvotes`, `chapters.region`. Kolom serupa di tabel lain tetap dipakai dan dipertahankan: `members.signature_path` (unggahan tanda tangan di panel Kelola Kartu, tampil di RIDER PASS), `join_requests.note` dan `renewal_requests.note` (catatan keputusan admin).
 
 ---
 
 ## 6. Migrasi & Seed
 
-- Urutan file migration membaca alur domain: bawaan Laravel (`users`, `cache`, `jobs`) → `chapters` → `members` → `membership_cards` → `join_requests` → `events` → `announcements` → `forum_posts` → `forum_comments` → `votes` → penambahan alur registrasi (`approved_at`, `join_requests.user_id`) → `renewal_requests` → `member_notices` → `registration_payments`.
+- Urutan file migration membaca alur domain: bawaan Laravel (`users`, `cache`, `jobs`) → `chapters` → `members` → `membership_cards` → `join_requests` → `events` → `announcements` → `forum_posts` → `forum_comments` → `votes` → penambahan alur registrasi (`approved_at`, `join_requests.user_id`) → `renewal_requests` → `member_notices` → `registration_payments` → optimasi performa (drop `chapters.region` + index FK, lihat [4.1](#41-index-performa)).
 - Seeder (dijalankan `php artisan migrate:fresh --seed`):
   | Seeder | Isi |
   | --- | --- |

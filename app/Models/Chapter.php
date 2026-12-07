@@ -11,7 +11,6 @@ class Chapter extends Model
         'code',
         'name',
         'city',
-        'region',
         'basecamp',
         'is_active',
     ];

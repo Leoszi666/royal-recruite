@@ -30,7 +30,7 @@ class RegistrationPaymentFlowTest extends TestCase
             [
                 'name' => 'Bandung',
                 'city' => 'Bandung',
-                'region' => 'Jawa Barat',
+
                 'basecamp' => 'Garasi 350, Cisangkuy',
                 'is_active' => true,
             ]

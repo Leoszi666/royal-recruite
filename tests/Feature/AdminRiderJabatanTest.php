@@ -27,7 +27,7 @@ class AdminRiderJabatanTest extends TestCase
             [
                 'name' => 'Bandung',
                 'city' => 'Bandung',
-                'region' => 'Jawa Barat',
+
                 'basecamp' => 'Garasi 350, Cisangkuy',
                 'is_active' => true,
             ]
@@ -38,7 +38,6 @@ class AdminRiderJabatanTest extends TestCase
             [
                 'name' => 'Jakarta',
                 'city' => 'Jakarta',
-                'region' => 'DKI Jakarta',
                 'basecamp' => 'Kemang Timur Pitstop',
                 'is_active' => true,
             ]
