@@ -1,0 +1,23 @@
+<!--
+    Shared-hosting entry point (Hostinger Premium).
+
+    hPanel points the domain at public_html, which is one level above
+    Laravel's real web root (public/). This file forwards every request
+    into public/ without exposing the project source. Local development
+    (php artisan serve) never touches this file.
+-->
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Files that really exist in this folder (e.g. this .htaccess) are served as-is.
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^(.*)$ public/$1 [L]
+
+    # Requests that already hit /public pass straight through.
+    RewriteRule ^public/(.*)$ public/$1 [L]
+</IfModule>
+
+# Never serve sensitive files if the web server resolves them directly.
+<FilesMatch "^\.env|composer\.(json|lock)|package(-lock)?\.json$">
+    Require all denied
+</FilesMatch>

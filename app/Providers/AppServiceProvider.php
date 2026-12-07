@@ -10,6 +10,7 @@ use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
@@ -28,6 +29,13 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Shared hosting (Hostinger/LiteSpeed) serves over HTTPS but the
+        // reverse proxy hides the scheme from PHP. Force secure URLs so
+        // generated links, assets and cookies are always https in production.
+        if ($this->app->environment('production')) {
+            URL::forceScheme('https');
+        }
+
         Relation::enforceMorphMap([
             'post' => ForumPost::class,
             'comment' => ForumComment::class,
