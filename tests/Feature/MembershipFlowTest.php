@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Chapter;
 use App\Models\JoinRequest;
 use App\Models\Member;
+use App\Models\RegistrationPayment;
 use App\Models\RenewalRequest;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -266,9 +267,10 @@ class MembershipFlowTest extends TestCase
         $this->assertSame($user->id, $member->fresh()->user_id);
     }
 
-    public function test_rider_mengaktivasi_rider_pass_setelah_login(): void
+    public function test_rider_mengaktivasi_rider_pass_setelah_bukti_disetujui(): void
     {
         Carbon::setTestNow(Carbon::create(2026, 12, 5));
+        Storage::fake('public');
 
         $user = User::factory()->create(['role' => User::ROLE_MEMBER]);
         $member = Member::create([
@@ -281,6 +283,8 @@ class MembershipFlowTest extends TestCase
             'joined_at' => now()->toDateString(),
         ]);
 
+        // The rider submits the QRIS payment proof. The card stays unpublished
+        // until an admin verifies the payment.
         $this
             ->actingAs($user)
             ->post('/rider-pass/activate', [
@@ -288,7 +292,26 @@ class MembershipFlowTest extends TestCase
                 'phone' => '0812-3456-7890',
                 'bike' => 'Hunter 350',
                 'chapter_id' => $this->chapter->id,
+                'proof' => File::fake()->createWithContent(
+                    'bukti.png',
+                    base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==')
+                ),
             ])
+            ->assertRedirect(route('home').'#iuran');
+
+        $payment = RegistrationPayment::query()->firstOrFail();
+        $this->assertSame(RegistrationPayment::STATUS_PENDING, $payment->status);
+        $this->assertSame($member->id, $payment->member_id);
+        $this->assertTrue(Storage::disk('public')->exists($payment->proof_path));
+        $this->assertDatabaseMissing('membership_cards', ['member_id' => $member->id]);
+        $this->assertSame('Andi Saputra KTP', $member->fresh()->name);
+        $this->assertSame('Hunter 350', $member->fresh()->bike);
+
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+
+        $this
+            ->actingAs($admin)
+            ->post("/admin/registration-payments/{$payment->id}/approve")
             ->assertRedirect();
 
         $this->assertDatabaseHas('membership_cards', [
@@ -300,12 +323,13 @@ class MembershipFlowTest extends TestCase
             '2027-12-05',
             $member->fresh()->cards()->first()->expired_at->toDateString()
         );
-        $this->assertSame('Andi Saputra KTP', $member->fresh()->name);
-        $this->assertSame('Hunter 350', $member->fresh()->bike);
+        $this->assertSame(RegistrationPayment::STATUS_APPROVED, $payment->fresh()->status);
     }
 
     public function test_aktivasi_dengan_pindah_chapter_menerbitkan_nomor_member_baru(): void
     {
+        Storage::fake('public');
+
         $user = User::factory()->create(['role' => User::ROLE_MEMBER]);
         $member = Member::create([
             'user_id' => $user->id,
@@ -333,6 +357,10 @@ class MembershipFlowTest extends TestCase
                 'phone' => '0812-3456-7890',
                 'bike' => 'Classic 350',
                 'chapter_id' => $jakarta->id,
+                'proof' => File::fake()->createWithContent(
+                    'bukti.png',
+                    base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==')
+                ),
             ])
             ->assertRedirect();
 
@@ -516,6 +544,8 @@ class MembershipFlowTest extends TestCase
 
     public function test_pengguna_tanpa_profil_member_tidak_bisa_mengaktivasi(): void
     {
+        Storage::fake('public');
+
         $user = User::factory()->create(['role' => User::ROLE_MEMBER]);
 
         $this
@@ -525,6 +555,10 @@ class MembershipFlowTest extends TestCase
                 'phone' => '0812-0000-0000',
                 'bike' => 'Classic 350',
                 'chapter_id' => $this->chapter->id,
+                'proof' => File::fake()->createWithContent(
+                    'bukti.png',
+                    base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==')
+                ),
             ])
             ->assertSessionHas('error');
     }

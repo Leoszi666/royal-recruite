@@ -589,6 +589,75 @@
     font-size: 12px;
 }
 
+/* Activation form: profile fields left, QRIS payment right — everything
+   fits inside the fixed 412px card without breaking the flip stage. */
+.rp-form-card .activation-body {
+    padding-top: 16px;
+    padding-bottom: 18px;
+    overflow-y: auto;
+}
+
+.rp-form-card .activation-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+    gap: 12px 20px;
+    align-items: start;
+}
+
+.rp-form-card .activation-proof {
+    margin-top: 2px;
+}
+
+.rp-form-card .qris-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 12px 12px;
+    background: #f6f7f9;
+    border: 1px solid #e2e5eb;
+    text-align: center;
+}
+
+.rp-form-card .qris-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #111315;
+}
+
+.rp-form-card .qris-box img {
+    width: 88px;
+    height: 88px;
+    object-fit: contain;
+}
+
+.rp-form-card .qris-caption {
+    font-size: 10.5px;
+    font-weight: 600;
+    line-height: 1.45;
+    color: #626670;
+}
+
+.rp-form-card .form-alert {
+    margin-bottom: 12px;
+    padding: 7px 12px;
+    border: 1px solid rgba(217, 59, 31, 0.4);
+    background: rgba(217, 59, 31, 0.08);
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.45;
+    color: #c93318;
+}
+
+.rp-form-card .field-error {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #c93318;
+}
+
 .rp-form-card .renew-rows {
     display: flex;
     flex-direction: column;

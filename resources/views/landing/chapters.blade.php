@@ -99,14 +99,40 @@
                         x-transition:enter-start="opacity-0 translate-y-2"
                         x-transition:enter-end="opacity-100 translate-y-0"
                     >
-                        <div class="flex items-center gap-gutter-sm">
-                            <div class="w-11 h-11 bg-brand-soft text-on-brand-soft font-title text-title-md flex items-center justify-center shrink-0">
-                                {{ $initials($rider->name) }}
+                        @php
+                            $isAdmin = $rider->isAdminProfile();
+                            $isKetua = ! $isAdmin && $rider->jabatan === 'ketua_chapter';
+                            $isPengurus = ! $isAdmin && $rider->jabatan !== 'member';
+                            $avatarClass = match (true) {
+                                $isAdmin => 'bg-[#0d0e10] text-white',
+                                $isKetua => 'bg-primary text-on-primary',
+                                $isPengurus => 'bg-brand-soft text-on-brand-soft border border-primary',
+                                default => 'bg-brand-soft text-on-brand-soft',
+                            };
+                            $chipClass = match (true) {
+                                $isAdmin => 'bg-[#0d0e10] text-white',
+                                $isKetua => 'bg-primary text-on-primary',
+                                default => 'bg-surface text-on-surface-variant border border-outline-variant',
+                            };
+                        @endphp
+                        <div class="flex flex-col items-start gap-gutter-xs">
+                            <div class="flex items-center gap-gutter-sm">
+                                <div class="w-11 h-11 {{ $avatarClass }} font-title text-title-md flex items-center justify-center shrink-0">
+                                    {{ $initials($rider->name) }}
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="font-title text-title-md text-on-surface truncate">{{ $rider->name }}</div>
+                                    <div class="font-body text-body-md text-on-surface-variant">Chapter {{ $chapter->name }}</div>
+                                </div>
                             </div>
-                            <div class="min-w-0">
-                                <div class="font-title text-title-md text-on-surface truncate">{{ $rider->name }}</div>
-                                <div class="font-body text-body-md text-on-surface-variant">Chapter {{ $chapter->name }}</div>
-                            </div>
+                            @if ($isAdmin || $isPengurus)
+                                <span class="inline-flex items-center gap-1 px-2 py-0.5 {{ $chipClass }} font-label text-label-sm uppercase">
+                                    <span class="material-symbols-outlined text-body-md" aria-hidden="true">
+                                        {{ $isAdmin ? \App\Models\Member::ADMIN_ICON : \App\Models\Member::JABATAN_ICONS[$rider->jabatan] }}
+                                    </span>
+                                    {{ $isAdmin ? \App\Models\Member::ADMIN_LABEL : \App\Models\Member::JABATAN_LABELS[$rider->jabatan] }}
+                                </span>
+                            @endif
                         </div>
                         <div class="pt-gutter-sm border-t border-outline-variant flex items-center justify-between gap-gutter-xs">
                             <span class="px-2.5 py-1 bg-brand-soft text-on-brand-soft font-label text-label-sm uppercase">{{ $rider->bike }}</span>
@@ -219,6 +245,10 @@
                         <div>
                             <div class="font-label text-label-sm text-on-brand-soft uppercase">Chapter {{ $chapter->name }}</div>
                             <div class="font-title text-title-md text-on-surface mt-0.5">{{ $chapter->basecamp }}</div>
+                            @php $ketua = $chapter->members->firstWhere('jabatan', 'ketua_chapter'); @endphp
+                            @if ($ketua)
+                                <div class="font-label text-label-sm text-on-surface-variant uppercase mt-0.5">Ketua: {{ $ketua->name }}</div>
+                            @endif
                         </div>
                         <div class="text-right">
                             <div class="font-headline text-headline-md text-on-surface font-extrabold tabular-nums">{{ $chapter->members->count() }}</div>

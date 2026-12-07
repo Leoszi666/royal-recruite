@@ -44,6 +44,8 @@ Route::middleware(['auth', 'verified', 'admin'])->prefix('admin')->name('admin.'
     Route::post('/join-requests/{joinRequest}/reject', [ApprovalController::class, 'reject'])->name('approvals.reject');
     Route::post('/renewals/{renewal}/approve', [ApprovalController::class, 'approveRenewal'])->name('renewals.approve');
     Route::post('/renewals/{renewal}/reject', [ApprovalController::class, 'rejectRenewal'])->name('renewals.reject');
+    Route::post('/registration-payments/{payment}/approve', [ApprovalController::class, 'approveRegistration'])->name('registrations.approve');
+    Route::post('/registration-payments/{payment}/reject', [ApprovalController::class, 'rejectRegistration'])->name('registrations.reject');
 
     Route::get('/riders', [RiderController::class, 'index'])->name('riders.index');
     Route::post('/riders/{member}/account', [RiderController::class, 'storeAccount'])->name('riders.account');

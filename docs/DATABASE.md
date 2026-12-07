@@ -10,7 +10,7 @@ Database dibagi menjadi 4 domain:
 
 | Domain       | Tabel                                                        | Tanggung jawab                                    |
 | ------------ | ------------------------------------------------------------ | ------------------------------------------------- |
-| Keanggotaan  | `users`, `members`, `membership_cards`, `join_requests`, `renewal_requests` | Akun login, profil rider, kartu member, pendaftaran & perpanjangan |
+| Keanggotaan  | `users`, `members`, `membership_cards`, `join_requests`, `registration_payments`, `renewal_requests` | Akun login, profil rider, kartu member, pendaftaran, iuran registrasi & perpanjangan |
 | Organisasi   | `chapters`, `events`, `announcements`                        | Struktur chapter, agenda sunmori/turing, pengumuman |
 | Forum        | `forum_posts`, `forum_comments`, `votes`                     | Diskusi rider, balasan, upvote/downvote            |
 | Notifikasi   | `member_notices`                                             | "Kabar Komunitas" — notifikasi untuk member        |
@@ -27,6 +27,7 @@ erDiagram
     users ||--o| members : "1-1 (data rider)"
     chapters ||--o{ members : "1-N"
     members ||--o{ membership_cards : "1-N (riwayat kartu)"
+    members ||--o{ registration_payments : "1-N (iuran registrasi)"
     chapters ||--o{ join_requests : "1-N"
     users |o--o{ join_requests : "1-N (opsional)"
     members ||--o{ renewal_requests : "1-N"
@@ -102,6 +103,15 @@ erDiagram
         string status "pending | approved | rejected"
         timestamp decided_at
         text note
+    }
+    registration_payments {
+        id id
+        id member_id
+        int amount "snapshot iuran saat submit"
+        string proof_path "bukti QRIS"
+        string status "pending | approved | rejected"
+        timestamp decided_at
+        text note "alasan penolakan"
     }
     events {
         id id
@@ -183,13 +193,26 @@ Akun baru dibuat **saat submit form gabung chapter** dengan status pending (`app
 ### 3.2 `members.jabatan`
 `member` (default), `ketua_chapter`, `wakil_ketua`, `road_captain`, `sweeper`, `mekanik`.
 
+Aturan struktural (di-enforce lewat validasi app di `RiderController::update`, lihat `Member::JABATAN_SINGLE`):
+
+| Jabatan         | Batas per chapter | Alasan                                                     |
+| --------------- | ----------------- | ---------------------------------------------------------- |
+| `ketua_chapter` | Maks. 1           | Satu chapter satu ketua — hierarki kepengurusan            |
+| `wakil_ketua`   | Maks. 1           | Satu wakil per ketua                                       |
+| Lainnya         | Tanpa batas       | `road_captain`/`sweeper`/`mekanik` boleh lebih dari satu   |
+
+Pelanggaran ditolak validasi closure (pesan: "Ketua Chapter untuk Chapter X sudah diisi rider lain."). Member soft-deleted tidak menghitung — posisi otomatis terbebas saat ketua keluar. Batas bersifat **per chapter**: chapter berbeda boleh punya ketua masing-masing.
+
+Profil member milik akun admin (`users.role = admin`, seed `RN-ADM-01`) **di luar hierarki jabatan**: jabatannya `member` di database, tetapi landing page menampilkannya dengan chip khusus **Admin** (hitam, ikon `admin_panel_settings`, diposisikan paling atas, urutan diatur `Member::isAdminProfile()`). Jadi admin tidak pernah tampil sebagai ketua/wakil dan tidak mengambil kuota struktural chapter mana pun.
+
 ### 3.3 Status & alurnya
 
-| Tabel               | Kolom     | Nilai                                    | Kapan berubah                                                        |
-| ------------------- | --------- | ---------------------------------------- | -------------------------------------------------------------------- |
-| `join_requests`     | `status`  | `pending` → `approved` / `rejected`      | Admin menyetujui/menolak di panel approval                            |
-| `membership_cards`  | `status`  | `pending` (default DB) / `active`        | Kartu dibuat saat aktivasi → langsung `active`                        |
-| `renewal_requests`  | `status`  | `pending` → `approved` / `rejected`      | Admin menyetujui bukti bayar perpanjangan                             |
+| Tabel                 | Kolom     | Nilai                                    | Kapan berubah                                                        |
+| --------------------- | --------- | ---------------------------------------- | -------------------------------------------------------------------- |
+| `join_requests`       | `status`  | `pending` → `approved` / `rejected`      | Admin menyetujui/menolak di panel approval                            |
+| `registration_payments` | `status` | `pending` → `approved` / `rejected`     | Admin memverifikasi bukti iuran registrasi; ditolak → rider unggah ulang |
+| `membership_cards`    | `status`  | `pending` (default DB) / `active`        | Kartu baru terbit setelah pembayaran registrasi disetujui            |
+| `renewal_requests`    | `status`  | `pending` → `approved` / `rejected`      | Admin menyetujui bukti bayar perpanjangan                             |
 
 Alur utama keanggotaan:
 
@@ -197,22 +220,29 @@ Alur utama keanggotaan:
 flowchart LR
     A[Form Gabung Chapter] --> B[join_requests pending + users role=guest approved_at=null]
     B --> C{Admin approval}
-    C -- approve --> D[buat members + membership_cards status=active]
+    C -- approve --> D[members dibuat TANPA kartu]
     C -- reject --> E[join_requests rejected]
-    D --> F{Kartu mau habis masa berlaku?}
-    F -- ya --> G[renewal_requests pending + upload bukti bayar]
+    D --> F[Aktivasi Rider Pass + unggah bukti QRIS]
+    F --> G[registration_payments pending]
     G --> H{Admin approval}
-    H -- approve --> I[expired_at +1 tahun, kartu active]
-    H -- reject --> J[renewal_requests rejected + notice]
+    H -- approve --> I[membership_cards active, berlaku 1 tahun]
+    H -- reject --> J[registration_payments rejected + notice, rider unggah ulang]
+    I --> K{Kartu mau habis masa berlaku?}
+    K -- ya --> L[renewal_requests pending + upload bukti bayar]
+    L --> M{Admin approval}
+    M -- approve --> N[expired_at +1 tahun, kartu active]
+    M -- reject --> O[renewal_requests rejected + notice]
 ```
 
-Member dengan `jabatan` pengurus **tidak lewat alur G–J**: sistem memperpanjang kartunya otomatis (`HomeController::autoRenewPengurus`) dan membuat notice `renewal_auto`.
+Gerbang pembayaran (F–J) menjaga `membership_cards`: kartu hanya terbit setelah iuran registrasi (snapshot `config('royalrecruite.registration_fee')` disimpan ke `registration_payments.amount` saat submit) terverifikasi admin.
+
+Rider dengan akun `users.role = admin` (pengurus) **tidak lewat gerbang F–J**: aktivasi langsung menerbitkan kartu gratis (`MembershipController::activate`), konsisten dengan perpanjangan otomatis yang tidak lewat K–O.
 
 ### 3.4 `forum_posts.category`
 `teknis`, `touring`, `keanggotaan`.
 
 ### 3.5 `member_notices.type`
-`renewal_approved`, `renewal_rejected`, `renewal_auto`, `forum_post_deleted`.
+`renewal_approved`, `renewal_rejected`, `renewal_auto`, `registration_approved`, `registration_rejected`, `forum_post_deleted`.
 
 ---
 
@@ -222,7 +252,7 @@ Semua relasi dideklarasikan sebagai FK database asli (bukan hanya level aplikasi
 
 | Strategi          | Dipakai untuk                                                                                        | Alasan                                                                 |
 | ----------------- | ---------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| `cascadeOnDelete` | `members.chapter_id`, `membership_cards.member_id`, `join_requests.chapter_id`, `events.chapter_id`, `forum_posts.user_id`, `forum_comments.forum_post_id`, `forum_comments.user_id`, `votes.user_id`, `announcements.user_id`, `member_notices.user_id`, `renewal_requests.member_id` | Anak tidak bermakna tanpa induk — mis. kartu member harus ikut terhapus bersama member |
+| `cascadeOnDelete` | `members.chapter_id`, `membership_cards.member_id`, `join_requests.chapter_id`, `events.chapter_id`, `forum_posts.user_id`, `forum_comments.forum_post_id`, `forum_comments.user_id`, `votes.user_id`, `announcements.user_id`, `member_notices.user_id`, `registration_payments.member_id`, `renewal_requests.member_id` | Anak tidak bermakna tanpa induk — mis. kartu member harus ikut terhapus bersama member |
 | `nullOnDelete`    | `members.user_id`, `join_requests.user_id`, `forum_posts.chapter_id`, `forum_comments.parent_id`      | Data tetap bernilai meski induk hilang — mis. komentar induk dihapus, balasan tetap ada (thread jadi top-level) |
 
 Kolom nullable ber-FK:
@@ -260,7 +290,9 @@ Operasi yang menyentuh lebih dari satu tabel selalu dibungkus `DB::transaction`:
 | Aksi                                  | Tabel yang berubah                              | Kode |
 | ------------------------------------- | ----------------------------------------------- | ---- |
 | Submit form gabung chapter            | `join_requests` + `users` (akun pending)        | `JoinRequestController::store` |
-| Approval pendaftaran                  | `join_requests` + `members` + `membership_cards`| `ApprovalController::approve` |
+| Approval pendaftaran                  | `join_requests` + `users` + `members`           | `ApprovalController::approve` |
+| Aktivasi Rider Pass member            | `members` (data/NK baru) + `registration_payments` | `MembershipController::activate` |
+| Approval iuran registrasi             | `membership_cards` + `registration_payments` + `member_notices` | `ApprovalController::approveRegistration` |
 | Approval perpanjangan                 | `renewal_requests` + `membership_cards` + `member_notices` | `ApprovalController::approveRenewal` |
 | Auto-renewal pengurus                 | `membership_cards` + `member_notices`           | `HomeController::autoRenewPengurus` |
 | Buat akun untuk member tanpa akun     | `users` + `members.user_id`                     | `RiderController::storeAccount` |
@@ -273,12 +305,12 @@ Beberapa kolom hasil iterasi awal tidak dipakai fitur mana pun dan sudah dibuang
 
 ## 6. Migrasi & Seed
 
-- Urutan file migration membaca alur domain: bawaan Laravel (`users`, `cache`, `jobs`) → `chapters` → `members` → `membership_cards` → `join_requests` → `events` → `announcements` → `forum_posts` → `forum_comments` → `votes` → penambahan alur registrasi (`approved_at`, `join_requests.user_id`) → `renewal_requests` → `member_notices`.
+- Urutan file migration membaca alur domain: bawaan Laravel (`users`, `cache`, `jobs`) → `chapters` → `members` → `membership_cards` → `join_requests` → `events` → `announcements` → `forum_posts` → `forum_comments` → `votes` → penambahan alur registrasi (`approved_at`, `join_requests.user_id`) → `renewal_requests` → `member_notices` → `registration_payments`.
 - Seeder (dijalankan `php artisan migrate:fresh --seed`):
   | Seeder | Isi |
   | --- | --- |
   | `ChapterSeeder` | 6 chapter (Bandung, Jakarta, Bali, Yogyakarta, Surabaya, Makassar) |
-  | `UserAndMemberSeeder` | Akun admin + member contoh lengkap dengan kartunya |
+  | `UserAndMemberSeeder` | Akun admin + member contoh lengkap dengan kartunya + 1 rider demo tanpa kartu dengan iuran registrasi pending (`registration_payments`) |
   | `EventSeeder` | Agenda sunmori/turing per chapter |
   | `AnnouncementSeeder` | Pengumuman halaman depan |
   | `ForumSeeder` | 4 diskusi + komentar + vote contoh (counter `upvotes` di-set agar nilai seed deterministik) |

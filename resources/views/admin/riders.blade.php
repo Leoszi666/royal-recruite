@@ -7,6 +7,10 @@
 
             <x-flash :message="session('error')" type="error" />
 
+            @if ($errors->any())
+                <x-flash :message="$errors->first()" type="error" />
+            @endif
+
 
             <div class="bg-surface border border-gray-200 overflow-x-auto">
                 <table class="w-full text-sm min-w-[900px]">

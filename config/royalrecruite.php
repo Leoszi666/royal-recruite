@@ -33,6 +33,10 @@ return [
         ],
     ],
 
+    // Membership fee for the first term. Members pay it via QRIS after
+    // the join approval; the card is issued once the proof is verified.
+    'registration_fee' => 150000,
+
     // Request limits per minute. The rate limiter stops spam on public forms.
     'rate_limits' => [
         'join_form' => 5,       // public join chapter requests

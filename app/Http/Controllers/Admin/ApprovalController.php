@@ -7,6 +7,7 @@ use App\Models\JoinRequest;
 use App\Models\Member;
 use App\Models\MemberNotice;
 use App\Models\MembershipCard;
+use App\Models\RegistrationPayment;
 use App\Models\RenewalRequest;
 use App\Models\User;
 use App\Support\RrCodes;
@@ -34,6 +35,16 @@ class ApprovalController extends Controller
             'decidedRenewals' => RenewalRequest::query()
                 ->with(['member.chapter', 'member.cards'])
                 ->whereIn('status', [RenewalRequest::STATUS_APPROVED, RenewalRequest::STATUS_REJECTED])
+                ->orderByDesc('decided_at')
+                ->get(),
+            'pendingRegistrations' => RegistrationPayment::query()
+                ->with(['member.chapter'])
+                ->where('status', RegistrationPayment::STATUS_PENDING)
+                ->orderBy('created_at')
+                ->get(),
+            'decidedRegistrations' => RegistrationPayment::query()
+                ->with(['member.chapter'])
+                ->whereIn('status', [RegistrationPayment::STATUS_APPROVED, RegistrationPayment::STATUS_REJECTED])
                 ->orderByDesc('decided_at')
                 ->get(),
         ]);
@@ -151,6 +162,79 @@ class ApprovalController extends Controller
         }
 
         return back()->with('status', 'Perpanjangan membership '.$member->member_code.' disetujui — berlaku hingga '.$card->expired_at->translatedFormat('d F Y').'.');
+    }
+
+    public function approveRegistration(Request $request, RegistrationPayment $payment)
+    {
+        if ($payment->status !== RegistrationPayment::STATUS_PENDING) {
+            return back()->with('error', 'Pembayaran registrasi sudah diputuskan.');
+        }
+
+        $member = $payment->member;
+
+        if ($member->cards()->where('status', MembershipCard::STATUS_ACTIVE)->exists()) {
+            return back()->with('error', 'Rider Pass untuk '.$member->member_code.' sudah aktif.');
+        }
+
+        $expiredAt = DB::transaction(function () use ($payment, $member) {
+            $card = MembershipCard::create([
+                'member_id' => $member->id,
+                'card_number' => $member->member_code,
+                'issued_at' => now(),
+                'expired_at' => now()->addYear(),
+                'status' => MembershipCard::STATUS_ACTIVE,
+            ]);
+
+            $payment->update([
+                'status' => RegistrationPayment::STATUS_APPROVED,
+                'decided_at' => now(),
+            ]);
+
+            return $card->expired_at;
+        });
+
+        if ($member->user_id) {
+            MemberNotice::create([
+                'user_id' => $member->user_id,
+                'type' => MemberNotice::TYPE_REGISTRATION_APPROVED,
+                'title' => 'Pembayaran Registrasi Disetujui',
+                'body' => 'Pembayaran untuk '.$member->member_code.' terverifikasi. Rider Pass Anda aktif berlaku hingga '.$expiredAt->translatedFormat('d F Y').'.',
+            ]);
+        }
+
+        return back()->with('status', 'Pembayaran registrasi '.$member->member_code.' disetujui — Rider Pass aktif berlaku hingga '.$expiredAt->translatedFormat('d F Y').'.');
+    }
+
+    public function rejectRegistration(Request $request, RegistrationPayment $payment)
+    {
+        if ($payment->status !== RegistrationPayment::STATUS_PENDING) {
+            return back()->with('error', 'Pembayaran registrasi sudah diputuskan.');
+        }
+
+        $validated = $request->validate([
+            'note' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        $payment->update([
+            'status' => RegistrationPayment::STATUS_REJECTED,
+            'decided_at' => now(),
+            'note' => $validated['note'] ?? null,
+        ]);
+
+        $member = $payment->member;
+
+        if ($member->user_id) {
+            MemberNotice::create([
+                'user_id' => $member->user_id,
+                'type' => MemberNotice::TYPE_REGISTRATION_REJECTED,
+                'title' => 'Pembayaran Registrasi Ditolak',
+                'body' => 'Bukti pembayaran registrasi untuk '.$member->member_code.' ditolak.'
+                    .(isset($validated['note']) ? ' Alasan: '.$validated['note'] : '')
+                    .' Silakan unggah ulang bukti pembayaran.',
+            ]);
+        }
+
+        return back()->with('status', 'Pembayaran registrasi '.$member->member_code.' ditolak — rider dapat mengunggah ulang bukti.');
     }
 
     public function rejectRenewal(Request $request, RenewalRequest $renewal)

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Member;
 use App\Models\User;
+use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -59,7 +60,27 @@ class RiderController extends Controller
     public function update(Request $request, Member $member)
     {
         $validated = $request->validate([
-            'jabatan' => ['required', 'in:'.implode(',', Member::JABATAN)],
+            'jabatan' => [
+                'required',
+                'in:'.implode(',', Member::JABATAN),
+                function (string $attribute, mixed $value, Closure $fail) use ($member): void {
+                    if (! in_array($value, Member::JABATAN_SINGLE, true)) {
+                        return;
+                    }
+
+                    $taken = Member::query()
+                        ->where('chapter_id', $member->chapter_id)
+                        ->where('jabatan', $value)
+                        ->whereKeyNot($member->getKey())
+                        ->exists();
+
+                    if ($taken) {
+                        $fail(Member::JABATAN_LABELS[$value]
+                            .' untuk Chapter '.$member->chapter->name
+                            .' sudah diisi rider lain.');
+                    }
+                },
+            ],
         ]);
 
         $member->update(['jabatan' => $validated['jabatan']]);

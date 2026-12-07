@@ -13,6 +13,10 @@ class MemberNotice extends Model
 
     public const TYPE_RENEWAL_AUTO = 'renewal_auto';
 
+    public const TYPE_REGISTRATION_APPROVED = 'registration_approved';
+
+    public const TYPE_REGISTRATION_REJECTED = 'registration_rejected';
+
     public const TYPE_FORUM_POST_DELETED = 'forum_post_deleted';
 
     protected $fillable = [

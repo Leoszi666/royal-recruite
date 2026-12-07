@@ -23,9 +23,17 @@ class HomeController extends Controller
 
         $chapters = Chapter::query()
             ->where('is_active', true)
-            ->with(['members' => fn ($query) => $query->orderBy('name')])
+            ->with('members.user')
             ->orderBy('name')
-            ->get();
+            ->get()
+            // Display order on the landing grid: admin profile first,
+            // then leadership, plain members last.
+            ->each(fn (Chapter $chapter) => $chapter->setRelation('members', $chapter->members
+                ->sortBy(fn (Member $rider) => [
+                    $rider->isAdminProfile() ? 0 : (Member::JABATAN_RANK[$rider->jabatan] ?? 99),
+                    $rider->name,
+                ])
+                ->values()));
 
         // The slider shows all published rides. Upcoming rides come first
         // in date order. Past rides follow, newest first. No ride is omitted.
@@ -59,6 +67,9 @@ class HomeController extends Controller
         $card = $member?->cards()->orderByDesc('id')->first();
         $pendingRenewal = $member?->renewalRequests()
             ->where('status', RenewalRequest::STATUS_PENDING)
+            ->first();
+        $registrationPayment = $member?->registrationPayments()
+            ->orderByDesc('id')
             ->first();
 
         $forumPosts = ForumPost::query()
@@ -104,6 +115,8 @@ class HomeController extends Controller
             'member' => $member,
             'card' => $card,
             'pendingRenewal' => $pendingRenewal,
+            'registrationPayment' => $registrationPayment,
+            'registrationFee' => config('royalrecruite.registration_fee'),
             'bikeModels' => config('royalrecruite.bike_models'),
             'forumPosts' => $forumPosts,
         ]);

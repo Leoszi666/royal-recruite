@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\ActivateMembershipRequest;
 use App\Models\Chapter;
+use App\Models\Member;
 use App\Models\MembershipCard;
+use App\Models\RegistrationPayment;
 use App\Models\RenewalRequest;
 use App\Support\RrCodes;
 use Illuminate\Http\Request;
@@ -29,6 +31,7 @@ class MembershipController extends Controller
         $chapter = Chapter::findOrFail($data['chapter_id']);
 
         // A chapter change at activation sets a new member code (RR-{CODE}-{SEQ}).
+        // Safe before the card exists — no printed card references the old code.
         if ($member->chapter_id !== $chapter->id) {
             $member->chapter_id = $chapter->id;
             $member->member_code = RrCodes::memberCodeForChapter($chapter);
@@ -41,17 +44,44 @@ class MembershipController extends Controller
         ]);
         $member->save();
 
-        MembershipCard::create([
+        // Pengurus benefit: the admin card is issued free of charge.
+        if ($request->user()->isAdmin()) {
+            $this->issueCard($member);
+
+            return redirect()
+                ->to(route('home').'#iuran')
+                ->with('status', 'Rider Pass berhasil diaktifkan! Nomor member Anda '.$member->member_code.'.');
+        }
+
+        $hasPendingPayment = $member->registrationPayments()
+            ->where('status', RegistrationPayment::STATUS_PENDING)
+            ->exists();
+
+        if ($hasPendingPayment) {
+            return back()->with('error', 'Masih ada bukti pembayaran registrasi yang menunggu verifikasi pengurus.');
+        }
+
+        RegistrationPayment::create([
+            'member_id' => $member->id,
+            'amount' => config('royalrecruite.registration_fee'),
+            'proof_path' => $request->file('proof')->store('registrations', 'public'),
+            'status' => RegistrationPayment::STATUS_PENDING,
+        ]);
+
+        return redirect()
+            ->to(route('home').'#iuran')
+            ->with('status', 'Bukti pembayaran registrasi terkirim — menunggu verifikasi pengurus.');
+    }
+
+    private function issueCard(Member $member): MembershipCard
+    {
+        return MembershipCard::create([
             'member_id' => $member->id,
             'card_number' => $member->member_code,
             'issued_at' => now(),
             'expired_at' => now()->addYear(),
             'status' => MembershipCard::STATUS_ACTIVE,
         ]);
-
-        return redirect()
-            ->to(route('home').'#iuran')
-            ->with('status', 'Rider Pass berhasil diaktifkan! Nomor member Anda '.$member->member_code.'.');
     }
 
     public function requestRenewal(Request $request)

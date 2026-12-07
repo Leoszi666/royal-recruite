@@ -6,8 +6,10 @@ use App\Models\Chapter;
 use App\Models\JoinRequest;
 use App\Models\Member;
 use App\Models\MembershipCard;
+use App\Models\RegistrationPayment;
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Storage;
 
 class UserAndMemberSeeder extends Seeder
 {
@@ -16,6 +18,8 @@ class UserAndMemberSeeder extends Seeder
         $chapters = Chapter::query()->whereIn('code', ['BDG', 'JKT', 'YGY', 'BAL'])->get()->keyBy('code');
 
         // Admin account. It links to member profile RN-ADM-01.
+        // The profile stays a plain member: users.role=admin grants the
+        // admin dashboard, and BDG already has its one allowed ketua.
         $admin = User::create([
             'name' => 'Pengurus Royal Recruite',
             'email' => 'admin@royalrecruite.id',
@@ -25,7 +29,7 @@ class UserAndMemberSeeder extends Seeder
             'approved_at' => now(),
         ]);
 
-        $this->createMember($admin, $chapters['BDG'], 'Pengurus Royal Recruite', 'Bullet 350', 'RN-ADM-01', 'ketua_chapter', '2024-08-17', '2026-01-01', '2027-01-01');
+        $this->createMember($admin, $chapters['BDG'], 'Pengurus Royal Recruite', 'Bullet 350', 'RN-ADM-01', 'member', '2024-08-17', '2026-01-01', '2027-01-01');
 
         // 24 sample riders: 6 per chapter, one per jabatan so every
         // chapter has a complete hierarchy. Member codes follow
@@ -79,6 +83,45 @@ class UserAndMemberSeeder extends Seeder
             $memberCode = sprintf('RR-%s-%03d', $code, $sequence[$code]);
             $this->createMember($user, $chapters[$code], $rider['name'], $rider['bike'], $memberCode, $rider['jabatan'], $rider['joined'], $rider['issued'], $rider['expired']);
         }
+
+        // Demo rider whose join request was approved but whose registration
+        // payment still waits for verification: no card is issued yet and
+        // the admin approval queue has one entry to decide on.
+        $candra = User::create([
+            'name' => 'Candra Dwiputra',
+            'email' => 'candra@royalrecruite.id',
+            'password' => 'password',
+            'phone' => '0813-4455-8812',
+            'role' => User::ROLE_MEMBER,
+            'approved_at' => now(),
+        ]);
+
+        $candraMember = Member::create([
+            'user_id' => $candra->id,
+            'chapter_id' => $chapters['BDG']->id,
+            'name' => 'Candra Dwiputra',
+            'phone' => $candra->phone,
+            'bike' => 'Hunter 350',
+            'member_code' => 'RR-BDG-007',
+            'jabatan' => 'member',
+            'joined_at' => now()->toDateString(),
+        ]);
+
+        // The demo proof reuses the public QRIS image so the admin
+        // "Lihat Bukti" link opens a real file.
+        if (! Storage::disk('public')->exists('registrations/demo-candra.png')) {
+            Storage::disk('public')->put(
+                'registrations/demo-candra.png',
+                file_get_contents(public_path('assets/payment-qr.png'))
+            );
+        }
+
+        RegistrationPayment::create([
+            'member_id' => $candraMember->id,
+            'amount' => config('royalrecruite.registration_fee'),
+            'proof_path' => 'registrations/demo-candra.png',
+            'status' => RegistrationPayment::STATUS_PENDING,
+        ]);
 
         // Sample pending approval queue.
         JoinRequest::create([

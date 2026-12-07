@@ -3,6 +3,8 @@
 {{-- $card    : ?App\Models\MembershipCard (the latest card of the member) --}}
 {{-- $chapters: Collection<Chapter> (active chapters for the activation form) --}}
 {{-- $bikeModels: array<string> (config royalrecruite.bike_models) --}}
+{{-- $registrationPayment: ?App\Models\RegistrationPayment (latest registration payment) --}}
+{{-- $registrationFee: int (config royalrecruite.registration_fee) --}}
 
 @php
     $months = ['JAN', 'FEB', 'MAR', 'APR', 'MEI', 'JUN', 'JUL', 'AGU', 'SEP', 'OKT', 'NOV', 'DES'];
@@ -21,7 +23,8 @@
 @endphp
 
 <div x-data="{ manageOpen: false, panel: null, renewView: false, flipBack: false }"
-     @if ($errors->has('proof')) x-init="panel = 'kartu'; renewView = true"
+     @if (! $hasCard && ($errors->has('proof') || $errors->has('name') || $errors->has('phone') || $errors->has('bike') || $errors->has('chapter_id'))) x-init="document.getElementById('rp-flip-inner').classList.add('show-back')"
+     @elseif($hasCard && $errors->has('proof')) x-init="panel = 'kartu'; renewView = true"
      @elseif($errors->has('avatar') || $errors->has('signature')) x-init="panel = 'kartu'"
      @elseif($errors->has('name') || $errors->has('email') || $errors->has('phone') || $errors->updatePassword->has('current_password') || $errors->updatePassword->has('password')) x-init="panel = 'profil'"
      @endif class="w-full">
@@ -112,7 +115,7 @@
                             </div>
                         @else
                             <div class="barcode-empty">
-                                BELUM AKTIF · MENUNGGU REGISTRASI
+                                BELUM AKTIF · MENUNGGU PEMBAYARAN
                             </div>
                         @endif
                     </div>
@@ -223,47 +226,134 @@
                     </div>
                 </div>
             @elseif(! $hasCard)
-                <div class="rp-form-stage">
-                    <form method="POST" action="{{ route('membership.activate') }}" class="rp-form-card">
-                        @csrf
-                        <div class="form-head">
-                            <div>
-                                <h3>Aktivasi Keanggotaan</h3>
-                                <p>Lengkapi data untuk menerbitkan kartu member digital Anda</p>
+                @if ($isPengurus)
+                    {{-- Pengurus benefit: the admin card is issued free of charge. --}}
+                    <div class="rp-form-stage">
+                        <form method="POST" action="{{ route('membership.activate') }}" class="rp-form-card">
+                            @csrf
+                            <div class="form-head">
+                                <div>
+                                    <h3>Aktivasi Keanggotaan</h3>
+                                    <p>Kartu pengurus diterbitkan tanpa iuran — benefit admin</p>
+                                </div>
+                                <span class="form-head-tag">Rider Pass</span>
                             </div>
-                            <span class="form-head-tag">Rider Pass</span>
-                        </div>
-                        <div class="form-body">
-                            <div class="form-grid">
-                                <div class="field">
-                                    <label for="activate-name">Nama Lengkap</label>
-                                    <input id="activate-name" name="name" type="text" value="{{ old('name', $member->name) }}" required autocomplete="name" placeholder="Nama sesuai KTP">
+                            <div class="form-body">
+                                <div class="form-grid">
+                                    <div class="field">
+                                        <label for="activate-name">Nama Lengkap</label>
+                                        <input id="activate-name" name="name" type="text" value="{{ old('name', $member->name) }}" required autocomplete="name" placeholder="Nama sesuai KTP">
+                                    </div>
+                                    <div class="field">
+                                        <label for="activate-phone">Nomor WhatsApp</label>
+                                        <input id="activate-phone" name="phone" type="text" value="{{ old('phone', $member->phone) }}" required placeholder="08xx xxxx xxxx">
+                                    </div>
+                                    <div class="field">
+                                        <label for="activate-bike">Model Royal Enfield</label>
+                                        <select id="activate-bike" name="bike" required>
+                                            @foreach ($bikeModels as $model)
+                                                <option value="{{ $model }}" @selected(old('bike', $member->bike) === $model)>{{ $model }}</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                    <div class="field">
+                                        <label for="activate-chapter">Chapter</label>
+                                        <select id="activate-chapter" name="chapter_id" required>
+                                            @foreach ($chapters as $chapter)
+                                                <option value="{{ $chapter->id }}" @selected((string) old('chapter_id', $member->chapter_id) === (string) $chapter->id)>{{ $chapter->name }}</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
                                 </div>
-                                <div class="field">
-                                    <label for="activate-phone">Nomor WhatsApp</label>
-                                    <input id="activate-phone" name="phone" type="text" value="{{ old('phone', $member->phone) }}" required placeholder="08xx xxxx xxxx">
+                                <button type="submit" class="form-submit">Aktifkan Rider Pass</button>
+                            </div>
+                        </form>
+                    </div>
+                @elseif($registrationPayment?->status === \App\Models\RegistrationPayment::STATUS_PENDING)
+                    {{-- Proof sent, waiting for the admin decision. --}}
+                    <div class="rp-form-stage">
+                        <div class="rp-form-card">
+                            <div class="form-head">
+                                <div>
+                                    <h3>Menunggu Verifikasi</h3>
+                                    <p>Bukti pembayaran registrasi terkirim — menunggu persetujuan pengurus</p>
                                 </div>
-                                <div class="field">
-                                    <label for="activate-bike">Model Royal Enfield</label>
-                                    <select id="activate-bike" name="bike" required>
-                                        @foreach ($bikeModels as $model)
-                                            <option value="{{ $model }}" @selected(old('bike', $member->bike) === $model)>{{ $model }}</option>
-                                        @endforeach
-                                    </select>
-                                </div>
-                                <div class="field">
-                                    <label for="activate-chapter">Chapter</label>
-                                    <select id="activate-chapter" name="chapter_id" required>
-                                        @foreach ($chapters as $chapter)
-                                            <option value="{{ $chapter->id }}" @selected((string) old('chapter_id', $member->chapter_id) === (string) $chapter->id)>{{ $chapter->name }}</option>
-                                        @endforeach
-                                    </select>
+                                <span class="form-head-tag">Rider Pass</span>
+                            </div>
+                            <div class="form-body">
+                                <div class="renew-rows" style="margin-top: 14px;">
+                                    <div class="renew-row"><span>Status</span><b>Menunggu Admin</b></div>
+                                    <div class="renew-row"><span>Nomor Member</span><b>{{ $member->member_code }}</b></div>
+                                    <div class="renew-row"><span>Iuran Registrasi</span><b>Rp {{ number_format($registrationPayment->amount ?? $registrationFee, 0, ',', '.') }}</b></div>
                                 </div>
                             </div>
-                            <button type="submit" class="form-submit">Aktifkan Rider Pass</button>
                         </div>
-                    </form>
-                </div>
+                    </div>
+                @else
+                    {{-- Activation = profile data + QRIS payment proof. --}}
+                    <div class="rp-form-stage">
+                        <form method="POST" action="{{ route('membership.activate') }}" enctype="multipart/form-data" class="rp-form-card">
+                            @csrf
+                            <div class="form-head">
+                                <div>
+                                    <h3>Aktivasi Keanggotaan</h3>
+                                    <p>Lengkapi data, bayar iuran via QRIS, lalu unggah bukti pembayaran</p>
+                                </div>
+                                <span class="form-head-tag">Rider Pass</span>
+                            </div>
+                            <div class="form-body activation-body">
+                                @if ($registrationPayment?->status === \App\Models\RegistrationPayment::STATUS_REJECTED)
+                                    <p class="form-alert">
+                                        Bukti pembayaran sebelumnya ditolak{{ $registrationPayment->note ? ' — '.$registrationPayment->note : '' }}. Silakan unggah ulang.
+                                    </p>
+                                @endif
+                                <div class="activation-layout">
+                                    <div class="form-grid">
+                                        <div class="field">
+                                            <label for="activate-name">Nama Lengkap</label>
+                                            <input id="activate-name" name="name" type="text" value="{{ old('name', $member->name) }}" required autocomplete="name" placeholder="Nama sesuai KTP">
+                                            @error('name') <p class="field-error">{{ $message }}</p> @enderror
+                                        </div>
+                                        <div class="field">
+                                            <label for="activate-phone">Nomor WhatsApp</label>
+                                            <input id="activate-phone" name="phone" type="text" value="{{ old('phone', $member->phone) }}" required placeholder="08xx xxxx xxxx">
+                                            @error('phone') <p class="field-error">{{ $message }}</p> @enderror
+                                        </div>
+                                        <div class="field">
+                                            <label for="activate-bike">Model Royal Enfield</label>
+                                            <select id="activate-bike" name="bike" required>
+                                                @foreach ($bikeModels as $model)
+                                                    <option value="{{ $model }}" @selected(old('bike', $member->bike) === $model)>{{ $model }}</option>
+                                                @endforeach
+                                            </select>
+                                            @error('bike') <p class="field-error">{{ $message }}</p> @enderror
+                                        </div>
+                                        <div class="field">
+                                            <label for="activate-chapter">Chapter</label>
+                                            <select id="activate-chapter" name="chapter_id" required>
+                                                @foreach ($chapters as $chapter)
+                                                    <option value="{{ $chapter->id }}" @selected((string) old('chapter_id', $member->chapter_id) === (string) $chapter->id)>{{ $chapter->name }}</option>
+                                                @endforeach
+                                            </select>
+                                            @error('chapter_id') <p class="field-error">{{ $message }}</p> @enderror
+                                        </div>
+                                    </div>
+                                    <aside class="qris-box">
+                                        <p class="qris-title">Iuran Registrasi — Rp {{ number_format($registrationFee, 0, ',', '.') }}</p>
+                                        <img src="{{ asset('assets/payment-qr.png') }}" alt="Kode QRIS pembayaran registrasi">
+                                        <p class="qris-caption">Scan kode QRIS di aplikasi pembayaran Anda, lalu unggah bukti transaksi.</p>
+                                    </aside>
+                                </div>
+                                <div class="field activation-proof">
+                                    <label for="activate-proof">Bukti Pembayaran</label>
+                                    <input id="activate-proof" name="proof" type="file" accept="image/png,image/jpeg,image/webp" required>
+                                    @error('proof') <p class="field-error">{{ $message }}</p> @enderror
+                                </div>
+                                <button type="submit" class="form-submit">Kirim Bukti Pembayaran</button>
+                            </div>
+                        </form>
+                    </div>
+                @endif
             @endif
         </div>
     </div>
